@@ -94,14 +94,6 @@ export function UploadForm() {
       setError(null);
       setRejection(null);
       setPhase("compressing");
-      if (!title) {
-        const guess = file.name
-          .replace(/\.[^.]+$/, "")
-          .replace(/[_-]+/g, " ")
-          .trim();
-        // Camera names like "IMG 2041" make bad titles.
-        if (guess && !/^(img|dsc|pxl|photo|image|screenshot)\b/i.test(guess)) setTitle(guess.slice(0, TITLE_MAX));
-      }
       try {
         const result = await compressWeldImage(file);
         if (job !== jobRef.current) return;
@@ -115,7 +107,7 @@ export function UploadForm() {
         setError(e instanceof ImageCompressionError ? e.message : "Something went wrong reading that image.");
       }
     },
-    [busy, title],
+    [busy],
   );
 
   const reset = () => {
@@ -132,7 +124,8 @@ export function UploadForm() {
   };
 
   const trimmedTitle = title.trim();
-  const titleValid = trimmedTitle.length >= 1 && trimmedTitle.length <= TITLE_MAX;
+  // Optional: blank means the server names it from the detected weld type.
+  const titleValid = trimmedTitle.length <= TITLE_MAX;
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -143,7 +136,7 @@ export function UploadForm() {
     setPhase("uploading");
 
     const form = new FormData();
-    form.append("title", trimmedTitle);
+    if (trimmedTitle) form.append("title", trimmedTitle);
     form.append("file", image.file);
     const res = await postWeld(form, setUploadPct, () => setPhase("checking"));
 
@@ -235,7 +228,9 @@ export function UploadForm() {
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between">
-          <Label htmlFor={titleId}>Title</Label>
+          <Label htmlFor={titleId}>
+            Title <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
           <span
             id={titleHintId}
             className={cn(
@@ -252,9 +247,8 @@ export function UploadForm() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={TITLE_MAX}
-          placeholder="e.g. 6 mm fillet, TIG on 304 stainless"
+          placeholder="Leave blank to auto-name from the detected weld type"
           autoComplete="off"
-          required
           aria-describedby={titleHintId}
           disabled={phase === "uploading" || phase === "checking"}
           className="h-10"

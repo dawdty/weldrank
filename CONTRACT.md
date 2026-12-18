@@ -64,7 +64,7 @@ Shared component contracts (stubs exist, card agent implements, others import):
 - `UserMenu()` async server component in `src/components/auth/user-menu.tsx` (auth agent).
 
 Other cross-agent contracts:
-- Upload: `POST /api/welds` multipart `{ file, title }` → `201 { weld: WeldWithMeta }` | `400/401/403/413/422 { error }` (`403` = fewer than 10 votes, `422` = SigLIP says not a weld).
+- Upload: `POST /api/welds` multipart `{ file, title? }` (blank title → generated from SigLIP tags, e.g. "TIG butt weld on stainless") → `201 { weld: WeldWithMeta }` | `400/401/403/413/422 { error }` (`403` = fewer than 10 votes, `422` = SigLIP says not a weld).
 - Location: `POST /api/profile/location` (no body) — server reads IP/geo headers for the signed-in user and stores it. Auth agent calls it after sign-up and sign-in.
 - Vote: `POST /api/vote` JSON `{ winnerId, loserId }` → `200 CastVoteResult` | `400 { error }` | `429 { error: "rate_limited" }`. Server reads the IP with `getClientIp()` from `src/lib/ip.ts`, hashes with `hashIp()`, attaches the signed-in user if any, and calls `cast_vote` with the admin client. 400 if no IP can be determined.
 - **Voting is open to everyone (no sign-in), accountable via IP hash.** Commenting and uploading require sign-in (redirect to `/login?next=...`). **The 10-vote upload gate counts anonymous votes too**: progress = `get_vote_progress(ipHash, userId)`. Signed-out users see the full gate (dialog → bar → "Rank your weld"); uploading itself still requires an account, so the button sends signed-out users to `/login?next=/upload` (or signup), where their votes are claimed.

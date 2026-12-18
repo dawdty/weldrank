@@ -12,6 +12,7 @@ import {
   type WeldWithMeta,
 } from "@/lib/types";
 import { reencodeWeldImage, ReencodeError } from "@/app/upload/_lib/reencode";
+import { autoWeldTitle } from "@/app/upload/_lib/auto-title";
 
 export const maxDuration = 60;
 
@@ -20,11 +21,13 @@ const UPLOAD_COOLDOWN_MS = 30_000;
 /** Multipart framing + title on top of the file itself. */
 const MULTIPART_SLACK_BYTES = 64 * 1024;
 
+/** Optional: missing or whitespace-only → undefined, and a title is generated from the SigLIP tags. */
 const titleSchema = z
-  .string({ error: "Give your weld a title." })
+  .string({ error: "The title must be text." })
   .trim()
-  .min(1, "Give your weld a title.")
-  .max(80, "Titles can be at most 80 characters.");
+  .max(80, "Titles can be at most 80 characters.")
+  .optional()
+  .transform((v) => (v ? v : undefined));
 
 function err(status: number, error: string, extra?: Record<string, unknown>) {
   return NextResponse.json({ error, ...extra }, { status });
@@ -57,10 +60,10 @@ export async function POST(request: NextRequest) {
   try {
     form = await request.formData();
   } catch {
-    return err(400, "Expected a multipart form with a file and a title.");
+    return err(400, "Expected a multipart form with a file and an optional title.");
   }
 
-  const title = titleSchema.safeParse(form.get("title") ?? "");
+  const title = titleSchema.safeParse(form.get("title") ?? undefined);
   if (!title.success) return err(400, title.error.issues[0]?.message ?? "Invalid title.");
 
   const file = form.get("file");
@@ -116,6 +119,10 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // User title verbatim (trimmed); otherwise name it from the detected tags.
+  const tags = verdict.tags.map((t) => t.label);
+  const finalTitle = title.data ?? autoWeldTitle(tags);
+
   // 7. Store + insert (service role: users have no insert policy on welds)
   const weldId = crypto.randomUUID();
   const imagePath = `${user.id}/${weldId}.webp`;
@@ -133,12 +140,12 @@ export async function POST(request: NextRequest) {
   const { error: insertError } = await admin.from("welds").insert({
     id: weldId,
     user_id: user.id,
-    title: title.data,
+    title: finalTitle,
     image_path: imagePath,
     width: image.width,
     height: image.height,
     bytes: image.bytes,
-    tags: verdict.tags.map((t) => t.label),
+    tags,
     weld_confidence: verdict.weld_confidence,
   });
   if (insertError) {
@@ -161,14 +168,14 @@ export async function POST(request: NextRequest) {
     id: weldId,
     user_id: user.id,
     username: author?.username ?? "",
-    title: title.data,
+    title: finalTitle,
     image_path: imagePath,
     width: image.width,
     height: image.height,
     score: 1000,
     wins: 0,
     losses: 0,
-    tags: verdict.tags.map((t) => t.label),
+    tags,
     weld_confidence: verdict.weld_confidence,
     created_at: new Date().toISOString(),
     comment_count: 0,
