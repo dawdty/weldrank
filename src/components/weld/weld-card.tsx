@@ -88,9 +88,9 @@ export function WeldCard({
       className={cn(
         "relative w-full overflow-hidden bg-muted",
         variant === "ranking" ? "aspect-4/3" : "aspect-(--weld-ratio)",
-        // Phones show the two arena cards side by side: a uniform portrait box, capped so both
+        // Phones stack the two arena cards: each image gets half the leftover height so both
         // cards + header + vote bar fit in one screen (see arena.tsx for the height budget).
-        isArena && "max-h-[55vh] max-sm:aspect-3/4 max-sm:max-h-[calc(100dvh-21rem)] max-sm:min-h-36",
+        isArena && "max-h-[55vh] max-sm:aspect-auto max-sm:h-[max(5.5rem,calc((100dvh-24rem)/2))] max-sm:max-h-none",
         isDetail && "max-h-[75vh]",
       )}
       style={variant === "ranking" ? undefined : ({ "--weld-ratio": ratio } as CSSProperties)}
@@ -157,7 +157,7 @@ export function WeldCard({
         className={cn(
           "font-heading leading-snug font-semibold text-card-foreground",
           isDetail ? "text-xl sm:text-2xl" : "line-clamp-2 text-base",
-          isArena && "max-sm:text-sm",
+          isArena && "max-sm:line-clamp-1 max-sm:text-sm",
         )}
       >
         {weld.title}
