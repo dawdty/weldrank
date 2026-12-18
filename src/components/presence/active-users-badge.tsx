@@ -12,7 +12,7 @@ export function ActiveUsersBadge() {
       <TooltipTrigger
         render={
           <span
-            className="ml-1 inline-flex h-7 items-center gap-2 rounded-full border bg-card/60 px-2.5 text-xs font-medium tabular-nums"
+            className="inline-flex h-7 items-center gap-2 rounded-full border bg-card/60 px-2.5 text-xs font-medium tabular-nums"
             aria-label={ready ? label : "Counting active users"}
           />
         }

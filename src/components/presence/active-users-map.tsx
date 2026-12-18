@@ -3,7 +3,8 @@
 import { geoGraticule10, geoNaturalEarth1, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import land110m from "world-atlas/land-110m.json";
-import { Globe2 } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Globe2, Move } from "lucide-react";
 import { usePresence, type PresencePoint } from "./presence-provider";
 import { ONLINE_GREEN, PingDot } from "./ping-dot";
 
@@ -38,6 +39,42 @@ export function ActiveUsersMap() {
   const { ready, count, points } = usePresence();
   const dots = cluster(points);
   const unplaced = count - points.length;
+  const viewport = useRef<HTMLDivElement>(null);
+  const centered = useRef(false);
+
+  // Once presence arrives, centre the viewport on where people are (or on the populated north if nobody is placed).
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el || !ready || centered.current) return;
+    centered.current = true;
+    const svgEl = el.querySelector("svg");
+    if (!svgEl) return;
+    const scale = svgEl.clientWidth / W;
+    const target = dots.length
+      ? { x: dots.reduce((a, [, d]) => a + d.x * d.n, 0) / points.length, y: dots.reduce((a, [, d]) => a + d.y * d.n, 0) / points.length }
+      : { x: W / 2, y: H * 0.32 };
+    el.scrollTo({ left: target.x * scale - el.clientWidth / 2, top: target.y * scale - el.clientHeight / 2 });
+  }, [ready, dots, points.length]);
+
+  // Mouse drag-to-pan (touch and trackpads already scroll natively).
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const el = e.currentTarget;
+    const start = { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop };
+    el.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => {
+      el.scrollLeft = start.left - (ev.clientX - start.x);
+      el.scrollTop = start.top - (ev.clientY - start.y);
+    };
+    const up = () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  }
 
   return (
     <section aria-labelledby="online-map-heading" className="overflow-hidden rounded-xl border bg-card">
@@ -45,6 +82,10 @@ export function ActiveUsersMap() {
         <h2 id="online-map-heading" className="flex items-center gap-2 font-heading text-lg font-semibold">
           <Globe2 className="size-4 text-primary" aria-hidden />
           Welders online
+          <span className="hidden items-center gap-1 text-xs font-normal text-muted-foreground sm:inline-flex">
+            <Move className="size-3" aria-hidden />
+            drag to explore
+          </span>
         </h2>
         <p className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
           <PingDot />
@@ -52,46 +93,51 @@ export function ActiveUsersMap() {
           {ready && unplaced > 0 && <span className="text-xs">({unplaced} location unknown)</span>}
         </p>
       </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="block h-auto w-full"
-        role="img"
-        aria-label={ready ? `World map with ${count} active users, shown at approximate locations` : "World map of active users"}
+      <div
+        ref={viewport}
+        className="h-[clamp(150px,17vw,190px)] cursor-grab touch-pan-x touch-pan-y overflow-auto overscroll-contain select-none [scrollbar-width:thin] active:cursor-grabbing"
+        onPointerDown={onPointerDown}
+        tabIndex={0}
+        aria-label="World map, scroll or drag to pan"
       >
-        <defs>
-          <radialGradient id="presence-glow">
-            <stop offset="0%" stopColor={ONLINE_GREEN} stopOpacity="0.45" />
-            <stop offset="100%" stopColor={ONLINE_GREEN} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <path d={SPHERE} fill="color-mix(in oklch, var(--background) 70%, var(--card))" stroke="var(--border)" />
-        <path d={GRATICULE} fill="none" stroke="var(--border)" strokeOpacity="0.35" strokeWidth="0.6" />
-        <path
-          d={LAND}
-          fill="color-mix(in oklch, var(--primary) 16%, var(--card))"
-          stroke="color-mix(in oklch, var(--primary) 45%, var(--border))"
-          strokeWidth="0.6"
-        />
-        {dots.map(([k, d]) => {
-          const r = Math.min(4 + Math.sqrt(d.n) * 1.5, 12);
-          return (
-            <g key={k} transform={`translate(${d.x} ${d.y})`}>
-              <title>{`${d.n} online near here`}</title>
-              <circle r={r * 3.5} fill="url(#presence-glow)" />
-              <circle
-                r={r}
-                fill={ONLINE_GREEN}
-                className="animate-ping [transform-box:fill-box] [transform-origin:center]"
-                opacity="0.7"
-              />
-              <circle r={r} fill={ONLINE_GREEN} stroke="var(--card)" strokeWidth="1.5" />
-            </g>
-          );
-        })}
-      </svg>
-      <p className="border-t px-4 py-2 text-xs text-muted-foreground">
-        Locations are approximate (about 50 km) and nothing is saved — dots disappear when people leave.
-      </p>
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            className="block h-auto w-full min-w-[960px]"
+            role="img"
+            aria-label={ready ? `World map with ${count} active users, shown at approximate locations` : "World map of active users"}
+          >
+            <defs>
+              <radialGradient id="presence-glow">
+                <stop offset="0%" stopColor={ONLINE_GREEN} stopOpacity="0.45" />
+                <stop offset="100%" stopColor={ONLINE_GREEN} stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <path d={SPHERE} fill="color-mix(in oklch, var(--background) 70%, var(--card))" stroke="var(--border)" />
+            <path d={GRATICULE} fill="none" stroke="var(--border)" strokeOpacity="0.35" strokeWidth="0.6" />
+            <path
+              d={LAND}
+              fill="color-mix(in oklch, var(--primary) 16%, var(--card))"
+              stroke="color-mix(in oklch, var(--primary) 45%, var(--border))"
+              strokeWidth="0.6"
+            />
+            {dots.map(([k, d]) => {
+              const r = Math.min(4 + Math.sqrt(d.n) * 1.5, 12);
+              return (
+                <g key={k} transform={`translate(${d.x} ${d.y})`}>
+                  <title>{`${d.n} online near here`}</title>
+                  <circle r={r * 3.5} fill="url(#presence-glow)" />
+                  <circle
+                    r={r}
+                    fill={ONLINE_GREEN}
+                    className="animate-ping [transform-box:fill-box] [transform-origin:center]"
+                    opacity="0.7"
+                  />
+                  <circle r={r} fill={ONLINE_GREEN} stroke="var(--card)" strokeWidth="1.5" />
+                </g>
+              );
+            })}
+          </svg>
+      </div>
     </section>
   );
 }
