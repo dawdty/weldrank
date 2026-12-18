@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WeldCard } from "@/components/weld/weld-card";
+import { rankTint } from "@/components/rankings/rank-tint";
 import { XIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -15,7 +16,7 @@ export type RankedWeld = { weld: WeldWithMeta; rank: number };
  * immediately, and mirrors the URL to /weld/[id] (shareable; a refresh lands on
  * the full detail page). Back button closes the dialog.
  */
-export function RankingsGrid({ items }: { items: RankedWeld[] }) {
+export function RankingsGrid({ items, total }: { items: RankedWeld[]; total: number }) {
   const [active, setActive] = useState<RankedWeld | null>(null);
   const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
   const pushedUrl = useRef(false);
@@ -52,6 +53,7 @@ export function RankingsGrid({ items }: { items: RankedWeld[] }) {
             <WeldCard
               weld={item.weld}
               rank={item.rank}
+              tint={rankTint(item.rank, total)}
               variant="ranking"
               commentsMode="none"
               priority={i < 4}

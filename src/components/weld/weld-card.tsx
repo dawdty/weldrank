@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, MessageSquare, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +33,8 @@ export type WeldCardProps = {
   selectLabel?: string;
   /** detail: called after an admin removes this weld (default: go to /rankings). */
   onAdminDeleted?: () => void;
+  /** Optional rank tint (see rankTint in src/components/rankings/rank-tint.ts): tile fill + outline colour. */
+  tint?: { fill: string; ring: string };
 };
 
 function RankBadge({ rank, className }: { rank: number; className?: string }) {
@@ -66,6 +68,7 @@ export function WeldCard({
   priority,
   selectLabel,
   onAdminDeleted,
+  tint,
 }: WeldCardProps) {
   const isAdmin = useIsAdmin();
   const mode = commentsMode ?? (variant === "detail" ? "expanded" : "collapsible");
@@ -77,16 +80,19 @@ export function WeldCard({
   const isDetail = variant === "detail";
   const score = Math.round(weld.score);
   const ratio = weld.width && weld.height ? `${weld.width} / ${weld.height}` : "4 / 3";
+  const isArena = variant === "arena";
 
   const image = (
     <div
       className={cn(
         "relative w-full overflow-hidden bg-muted",
-        variant === "ranking" && "aspect-4/3",
-        variant === "arena" && "max-h-[55vh]",
+        variant === "ranking" ? "aspect-4/3" : "aspect-(--weld-ratio)",
+        // Phones show the two arena cards side by side: a uniform portrait box, capped so both
+        // cards + header + vote bar fit in one screen (see arena.tsx for the height budget).
+        isArena && "max-h-[55vh] max-sm:aspect-3/4 max-sm:max-h-[calc(100dvh-21rem)] max-sm:min-h-36",
         isDetail && "max-h-[75vh]",
       )}
-      style={variant === "ranking" ? undefined : { aspectRatio: ratio }}
+      style={variant === "ranking" ? undefined : ({ "--weld-ratio": ratio } as CSSProperties)}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- Supabase storage host isn't in next.config images */}
       <img
@@ -101,14 +107,23 @@ export function WeldCard({
         className={cn(
           "size-full transition-transform duration-500 ease-out",
           variant === "ranking" ? "object-cover" : "object-contain",
-          selectable && !disabled && "group-hover/select:scale-[1.03]",
+          selectable &&
+            !disabled &&
+            "group-hover/select:scale-[1.03] group-active/select:scale-[0.97] group-active/select:brightness-90",
         )}
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5">
         {rank != null ? <RankBadge rank={rank} /> : <span />}
-        <span className="rounded-md bg-background/80 px-2 py-1 font-mono text-xs font-semibold tabular-nums text-foreground shadow-sm ring-1 ring-foreground/10 backdrop-blur-sm">
+        <span
+          className={cn(
+            "inline-flex items-baseline rounded-md bg-background/85 px-2 py-0.5 font-heading leading-tight font-bold text-primary tabular-nums shadow-sm ring-1 ring-foreground/10 backdrop-blur-sm",
+            variant === "ranking" && "text-base",
+            isArena && "text-base sm:text-lg",
+            isDetail && "px-2.5 py-1 text-lg sm:text-xl",
+          )}
+        >
           {score.toLocaleString()}
-          <span className="ml-1 text-[10px] font-normal text-muted-foreground">pts</span>
+          <span className={cn("ml-1 text-xs font-medium text-muted-foreground", isDetail && "sm:text-sm")}>pts</span>
         </span>
       </div>
       {selectable && !disabled && state === "idle" && (
@@ -136,17 +151,18 @@ export function WeldCard({
   );
 
   const heading = (
-    <div className={cn("flex flex-col gap-2 px-3.5 pt-3", isDetail && "px-5 pt-4")}>
+    <div className={cn("flex flex-col gap-2 px-3.5 pt-3", isArena && "max-sm:px-2.5 max-sm:pt-2", isDetail && "px-5 pt-4")}>
       <h3
         className={cn(
           "font-heading leading-snug font-semibold text-card-foreground",
           isDetail ? "text-xl sm:text-2xl" : "line-clamp-2 text-base",
+          isArena && "max-sm:text-sm",
         )}
       >
         {weld.title}
       </h3>
       {weld.tags.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label="Tags">
+        <ul className={cn("flex flex-wrap gap-1.5", isArena && "max-sm:hidden")} aria-label="Tags">
           {weld.tags.map((tag) => (
             <li key={tag}>
               <Badge variant="outline" className="font-mono text-[11px] lowercase text-muted-foreground">
@@ -174,7 +190,8 @@ export function WeldCard({
         aria-controls={mode === "collapsible" ? `weld-comments-${weld.id}` : undefined}
         aria-label={mode === "collapsible" ? `${open ? "Hide" : "Show"} ${commentButtonLabel}` : commentButtonLabel}
         className={cn(
-          "inline-flex h-8 shrink-0 items-center gap-1.5 self-end rounded-lg border border-border bg-background/60 px-2.5 text-xs font-medium text-muted-foreground transition-colors outline-none hover:border-primary/50 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+          // after: extends the hit area to 44px without growing the visual button.
+          "relative inline-flex h-8 shrink-0 items-center gap-1.5 self-end rounded-lg after:absolute after:-inset-1.5 after:content-[''] border border-border bg-background/60 px-2.5 text-xs font-medium text-muted-foreground transition-colors outline-none hover:border-primary/50 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
           open && "border-primary/60 bg-primary/10 text-primary",
         )}
       >
@@ -187,13 +204,19 @@ export function WeldCard({
     );
 
   const footer = (
-    <div className={cn("flex items-end gap-3 px-3.5 pt-2 pb-3.5", isDetail && "px-5 pb-4")}>
+    <div
+      className={cn(
+        "flex items-end gap-3 px-3.5 pt-2 pb-3.5",
+        isArena && "max-sm:items-center max-sm:gap-2 max-sm:px-2.5 max-sm:pt-1.5 max-sm:pb-2.5",
+        isDetail && "px-5 pb-4",
+      )}
+    >
       <div className="min-w-0 flex-1 space-y-1.5">
         <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            by
+          <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
+            <span className={cn(isArena && "max-sm:sr-only")}>by</span>
             <UserAvatar username={weld.username} avatarPath={weld.author_avatar_path} size={20} />
-            <UsernameLink username={weld.username} />
+            <UsernameLink username={weld.username} className="min-w-0 truncate" />
           </span>
           {isDetail && (
             <>
@@ -233,7 +256,12 @@ export function WeldCard({
           </p>
         )}
         {weld.top_comment_body && mode !== "expanded" && !open && (
-          <p className="line-clamp-2 text-xs leading-relaxed text-card-foreground opacity-80">
+          <p
+            className={cn(
+              "line-clamp-2 text-xs leading-relaxed text-card-foreground opacity-80",
+              isArena && "max-sm:hidden",
+            )}
+          >
             {weld.top_comment_username && (
               <span className="font-medium text-primary">@{weld.top_comment_username} </span>
             )}
@@ -280,14 +308,19 @@ export function WeldCard({
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
       data-variant={variant}
       data-state={state}
+      data-comments-open={(mode === "collapsible" && open) || undefined}
       className={cn(
         "relative flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10 transition-[box-shadow,filter]",
         selectable && !disabled && "hover:shadow-lg hover:ring-primary/40",
         "has-[[data-weld-select]:focus-visible]:ring-2 has-[[data-weld-select]:focus-visible]:ring-ring",
+        selectable && !disabled && "has-[[data-weld-select]:active]:ring-2 has-[[data-weld-select]:active]:ring-primary",
         state === "won" && "shadow-xl shadow-primary/25 ring-2 ring-primary",
         state === "lost" && "grayscale-[0.6]",
         className,
       )}
+      style={
+        tint ? { backgroundImage: tint.fill, outline: `1px solid ${tint.ring}`, outlineOffset: -1 } : undefined
+      }
     >
       {selectable ? (
         <div
@@ -307,7 +340,7 @@ export function WeldCard({
             }
           }}
           className={cn(
-            "group/select flex flex-col outline-none",
+            "group/select flex flex-1 flex-col outline-none [-webkit-tap-highlight-color:transparent]",
             disabled ? "cursor-not-allowed" : "cursor-pointer",
           )}
         >

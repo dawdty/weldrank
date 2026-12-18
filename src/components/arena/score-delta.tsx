@@ -12,7 +12,7 @@ export function ScoreDelta({ delta, reduce }: { delta: number | null; reduce: bo
           key="delta"
           aria-hidden
           className={cn(
-            "pointer-events-none absolute top-3 left-1/2 z-20 -translate-x-1/2 rounded-full border px-3 py-1 font-mono text-lg font-bold tabular-nums shadow-lg backdrop-blur",
+            "pointer-events-none absolute top-3 left-1/2 max-sm:top-12 max-sm:px-2.5 max-sm:text-base z-20 -translate-x-1/2 rounded-full border px-3 py-1 font-mono text-lg font-bold tabular-nums shadow-lg backdrop-blur",
             delta >= 0
               ? "border-primary/60 bg-primary/90 text-primary-foreground"
               : "border-border bg-background/85 text-muted-foreground",

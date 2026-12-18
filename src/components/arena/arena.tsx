@@ -14,6 +14,7 @@ import { VoteGate, isGateDialogOpen, useGateDismissed } from "@/components/arena
 import { ScoreDelta } from "@/components/arena/score-delta";
 import { ArenaEmpty, ArenaError, ArenaSkeleton } from "@/components/arena/arena-states";
 import { BANNED_MESSAGE } from "@/lib/banned";
+import { cn } from "@/lib/utils";
 
 export type Pair = [WeldWithMeta, WeldWithMeta];
 
@@ -297,8 +298,23 @@ export function Arena({ initialPair, initialEmpty, signedIn, initialVoteCount }:
       ) : !pair ? (
         <ArenaSkeleton />
       ) : (
-        <section ref={sectionRef} aria-label="Weld matchup" aria-busy={status === "voting"} className="flex flex-col gap-4">
-          <div className="relative flex flex-col items-stretch gap-3 md:flex-row md:gap-6">
+        <section
+          ref={sectionRef}
+          aria-label="Weld matchup"
+          aria-busy={status === "voting"}
+          className="flex flex-col gap-3 sm:gap-4"
+        >
+          {/*
+            Always side by side so both welds are visible at once. Phone height budget (< sm), with
+            V = 100dvh: site header 56 + page top (pt-3 12 + h1 28 + gap-3 12) 52 + card text
+            (title ≤ 2 lines + byline/comment row) ~95 + skip row (gap 12 + 32) 44 + fixed vote bar
+            (bottom-4 16 + bar ~56) 72 ≈ 319px, so the image box is aspect 3/4 of the column,
+            capped at V − 21rem (336px; see weld-card.tsx). At 390 × 664: column 175 → image 233,
+            total ≈ 552px. At 360 × 640: column 160 → image 213, total ≈ 532px.
+            When a card's comments open on a phone it takes the full row (the narrow column is
+            too tight for the thread) and pushes the other card down.
+          */}
+          <div className="group/arena relative flex flex-row flex-wrap items-stretch gap-2 sm:flex-nowrap sm:gap-4 md:gap-6">
             <AnimatePresence mode="popLayout" initial={false}>
               {pair.map((weld, i) => {
                 const side = i as 0 | 1;
@@ -310,7 +326,7 @@ export function Arena({ initialPair, initialEmpty, signedIn, initialVoteCount }:
                     key={`${round}-${weld.id}`}
                     data-arena-round={round}
                     data-arena-slot={side}
-                    className="relative min-w-0 flex-1"
+                    className="relative min-w-0 flex-1 max-sm:has-[[data-comments-open]]:basis-full"
                     style={{ order: side === 0 ? 0 : 2 }}
                     initial={reduce ? { opacity: 0 } : { opacity: 0, x: side === 0 ? -48 : 48, scale: 0.97 }}
                     animate={
@@ -354,10 +370,15 @@ export function Arena({ initialPair, initialEmpty, signedIn, initialVoteCount }:
 
             <div
               aria-hidden
-              className="pointer-events-none z-10 flex items-center justify-center md:absolute md:inset-y-0 md:left-1/2 md:-translate-x-1/2"
+              className={cn(
+                "pointer-events-none absolute inset-y-0 left-1/2 z-10 flex -translate-x-1/2 items-center justify-center",
+                // Phones: centre on the image box (half its height: column width × 2/3, or the dvh cap).
+                "max-sm:inset-y-auto max-sm:top-[min(calc((100vw-2.5rem)/3),calc((100dvh-21rem)/2))] max-sm:-translate-y-1/2",
+                "max-sm:group-has-[[data-comments-open]]/arena:hidden",
+              )}
               style={{ order: 1 }}
             >
-              <span className="rounded-full border border-border bg-background px-3 py-1 font-heading text-sm font-bold tracking-widest text-primary shadow-sm">
+              <span className="rounded-full border border-border bg-background px-2 py-0.5 font-heading text-xs font-bold tracking-widest text-primary shadow-sm sm:px-3 sm:py-1 sm:text-sm">
                 VS
               </span>
             </div>

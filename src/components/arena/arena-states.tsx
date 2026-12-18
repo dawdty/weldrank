@@ -5,11 +5,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function ArenaSkeleton() {
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:gap-6" aria-busy="true" aria-label="Loading matchup">
+    <div className="flex flex-row gap-2 sm:gap-4 md:gap-6" aria-busy="true" aria-label="Loading matchup">
       {[0, 1].map((i) => (
-        <div key={i} className="flex-1 overflow-hidden rounded-xl border border-border bg-card">
-          <Skeleton className="aspect-[4/3] w-full rounded-none" />
-          <div className="space-y-2 p-4">
+        <div key={i} className="min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-card">
+          <Skeleton className="aspect-4/3 w-full rounded-none max-sm:aspect-3/4 max-sm:max-h-[calc(100dvh-21rem)]" />
+          <div className="space-y-2 p-2.5 sm:p-4">
             <Skeleton className="h-4 w-2/3" />
             <Skeleton className="h-3 w-1/3" />
           </div>

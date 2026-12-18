@@ -7,12 +7,13 @@ import type { WeldWithMeta } from "@/lib/types";
 
 export default function Home() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-6 pb-32 sm:pt-10">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pt-3 pb-32 sm:gap-6 sm:pt-10">
+      {/* Kept short on phones so both arena cards fit on one screen (budget in arena.tsx). */}
       <header className="flex flex-col items-center gap-2 text-center">
-        <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="font-heading text-xl font-bold tracking-tight sm:text-4xl">
           Which weld is <span className="text-primary">better</span>?
         </h1>
-        <p className="max-w-prose text-sm text-muted-foreground sm:text-base">
+        <p className="hidden max-w-prose text-sm text-muted-foreground sm:block sm:text-base">
           Pick the cleaner bead. Every vote moves the rankings.
         </p>
       </header>

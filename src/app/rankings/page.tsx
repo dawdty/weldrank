@@ -102,7 +102,7 @@ async function Rankings({ searchParams }: { searchParams: SearchParams }) {
           </Link>
         </div>
       ) : (
-        <RankingsGrid items={items} />
+        <RankingsGrid items={items} total={total} />
       )}
 
       {pageCount > 1 && items.length > 0 && (
