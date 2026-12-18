@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function RankingsGridSkeleton({ count = 8 }: { count?: number }) {
   return (
     <ul
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
       aria-busy="true"
       aria-label="Loading rankings"
     >
@@ -36,7 +36,7 @@ export function RankingsHeader({ children }: { children?: React.ReactNode }) {
       <div>
         <h1 className="font-heading text-3xl font-bold tracking-tight">Rankings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every weld, ranked by head-to-head votes. Click one to read the critique.
+          Welders ranked by the sum of their weld scores, and every weld ranked by head-to-head votes.
         </p>
       </div>
       {children}

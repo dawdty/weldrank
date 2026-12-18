@@ -113,3 +113,4 @@ Same rules as above: only edit files you own, no `pnpm add`/`shadcn add`, no `ne
 ## User score — migration `supabase/migrations/20261221000000_zero_scores.sql`
 - `user_score(p_user uuid) returns bigint` = sum of the user's rounded weld scores (0 if none). Appended columns: `public_profiles.user_score`, `weld_feed.author_score` + `top_comment_author_score`, `comment_feed.author_score`, `forum_thread_feed.author_score` + `last_poster_score`, `forum_post_feed.author_score`.
 - UI: `formatScore` in `src/lib/welds.ts` (signed, U+2212); `<UsernameLink score=…>` renders the `UserScore` badge after every handle.
+- `user_leaderboard` view (security_invoker; anon/authenticated select): users with ≥1 weld, not banned → `id, username, avatar_path, user_score, weld_count, best_score, rank` (rank 1 = highest, ties share). Rendered as the left column of /rankings.

@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { RankingsGridSkeleton, RankingsHeader } from "./rankings-skeleton";
+import { UserLeaderboardSkeleton } from "./user-leaderboard";
 
 export default function Loading() {
   return (
@@ -7,7 +8,10 @@ export default function Loading() {
       <RankingsHeader>
         <Skeleton className="h-10 w-64 rounded-lg" />
       </RankingsHeader>
-      <RankingsGridSkeleton />
+      <div className="grid gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:items-start">
+        <UserLeaderboardSkeleton />
+        <RankingsGridSkeleton />
+      </div>
     </div>
   );
 }

@@ -62,6 +62,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "public_profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "banned_ip_hashes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
+      referencedColumns: ["id"]
     }
                   ]
                 },"comment_votes": {
@@ -100,6 +106,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "public_profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comment_votes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
+      referencedColumns: ["id"]
     }
                   ]
                 },"comments": {
@@ -125,6 +137,12 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "comments_weld_id_fkey"
@@ -190,6 +208,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "public_profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "forum_posts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
+      referencedColumns: ["id"]
     }
                   ]
                 },"forum_threads": {
@@ -227,6 +251,12 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "forum_threads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
       referencedColumns: ["id"]
     }
                   ]
@@ -309,6 +339,12 @@ isOneToOne: false
       referencedRelation: "public_profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "votes_voter_id_fkey"
+      columns: ["voter_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "votes_winner_id_fkey"
       columns: ["winner_id"]
 isOneToOne: false
@@ -346,6 +382,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "public_profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "welds_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
+      referencedColumns: ["id"]
     }
                   ]
                 }
@@ -368,6 +410,12 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "comments_weld_id_fkey"
@@ -421,6 +469,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "public_profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "forum_posts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
+      referencedColumns: ["id"]
     }
                   ]
                 },"forum_thread_feed": {
@@ -453,6 +507,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "public_profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "forum_threads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
+      referencedColumns: ["id"]
     }
                   ]
                 },"public_profiles": {
@@ -467,6 +527,14 @@ isOneToOne: false
                            "avatar_path"?: string | null,"created_at"?: string | null,"id"?: string | null,"is_banned"?: never,"location_city"?: string | null,"location_country"?: string | null,"location_region"?: string | null,"location_updated_at"?: string | null,"user_score"?: never,"username"?: string | null,"vote_count"?: number | null
                          }
                         Relationships: [
+                    
+                  ]
+                },"user_leaderboard": {
+                  Row: {
+                    "avatar_path": string | null,"best_score": number | null,"id": string,"rank": number | null,"user_score": number | null,"username": string,"weld_count": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
                     
                   ]
                 },"weld_feed": {
@@ -486,6 +554,12 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "welds_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
       referencedColumns: ["id"]
     }
                   ]

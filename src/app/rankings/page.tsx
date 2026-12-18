@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { RankingsGrid, type RankedWeld } from "./rankings-grid";
 import { RankingsGridSkeleton, RankingsHeader } from "./rankings-skeleton";
 import { SortToggle, type SortOrder } from "./sort-toggle";
+import { UserLeaderboard, UserLeaderboardSkeleton } from "./user-leaderboard";
 
 export const metadata: Metadata = {
   title: "Rankings · Weldrank",
@@ -33,7 +34,10 @@ export default function RankingsPage({ searchParams }: { searchParams: SearchPar
             <RankingsHeader>
               <Skeleton className="h-10 w-64 rounded-lg" />
             </RankingsHeader>
-            <RankingsGridSkeleton />
+            <div className="grid gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:items-start">
+              <UserLeaderboardSkeleton />
+              <RankingsGridSkeleton />
+            </div>
           </>
         }
       >
@@ -82,46 +86,55 @@ async function Rankings({ searchParams }: { searchParams: SearchParams }) {
         <SortToggle sort={sort} />
       </RankingsHeader>
 
-      {error ? (
-        <div className="rounded-xl bg-destructive/10 p-6 text-sm text-destructive ring-1 ring-destructive/20">
-          Couldn&apos;t load rankings right now. Please try again in a moment.
-        </div>
-      ) : items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
-          <Swords className="size-8 text-muted-foreground" aria-hidden />
-          <p className="font-heading text-lg font-semibold">
-            {total > 0 ? "Nothing on this page" : "No welds ranked yet"}
-          </p>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            {total > 0
-              ? "You've gone past the last page."
-              : "Vote in the arena to unlock uploads, then post the first weld."}
-          </p>
-          <Link href={total > 0 ? href(1) : "/"} className={buttonVariants({ variant: "default" })}>
-            {total > 0 ? "Back to page 1" : "Go to the arena"}
-          </Link>
-        </div>
-      ) : (
-        <RankingsGrid items={items} total={total} />
-      )}
+      <div className="grid gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:items-start">
+        <aside className="lg:sticky lg:top-20">
+          <Suspense fallback={<UserLeaderboardSkeleton />}>
+            <UserLeaderboard sort={sort} />
+          </Suspense>
+        </aside>
+        <div className="flex min-w-0 flex-col gap-6">
+          {error ? (
+            <div className="rounded-xl bg-destructive/10 p-6 text-sm text-destructive ring-1 ring-destructive/20">
+              Couldn&apos;t load rankings right now. Please try again in a moment.
+            </div>
+          ) : items.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
+              <Swords className="size-8 text-muted-foreground" aria-hidden />
+              <p className="font-heading text-lg font-semibold">
+                {total > 0 ? "Nothing on this page" : "No welds ranked yet"}
+              </p>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                {total > 0
+                  ? "You've gone past the last page."
+                  : "Vote in the arena to unlock uploads, then post the first weld."}
+              </p>
+              <Link href={total > 0 ? href(1) : "/"} className={buttonVariants({ variant: "default" })}>
+                {total > 0 ? "Back to page 1" : "Go to the arena"}
+              </Link>
+            </div>
+          ) : (
+            <RankingsGrid items={items} total={total} />
+          )}
 
-      {pageCount > 1 && items.length > 0 && (
-        <nav aria-label="Pagination" className="flex items-center justify-between gap-3 pt-2">
-          <PageLink href={href(requestedPage - 1)} disabled={requestedPage <= 1} rel="prev">
-            <ChevronLeft aria-hidden />
-            Previous
-          </PageLink>
-          <p className="text-sm text-muted-foreground">
-            Page <span className="font-mono text-foreground">{requestedPage}</span> of{" "}
-            <span className="font-mono text-foreground">{pageCount}</span>
-            <span className="hidden sm:inline"> · {total.toLocaleString()} welds</span>
-          </p>
-          <PageLink href={href(requestedPage + 1)} disabled={requestedPage >= pageCount} rel="next">
-            Next
-            <ChevronRight aria-hidden />
-          </PageLink>
-        </nav>
-      )}
+          {pageCount > 1 && items.length > 0 && (
+            <nav aria-label="Pagination" className="flex items-center justify-between gap-3 pt-2">
+              <PageLink href={href(requestedPage - 1)} disabled={requestedPage <= 1} rel="prev">
+                <ChevronLeft aria-hidden />
+                Previous
+              </PageLink>
+              <p className="text-sm text-muted-foreground">
+                Page <span className="font-mono text-foreground">{requestedPage}</span> of{" "}
+                <span className="font-mono text-foreground">{pageCount}</span>
+                <span className="hidden sm:inline"> · {total.toLocaleString()} welds</span>
+              </p>
+              <PageLink href={href(requestedPage + 1)} disabled={requestedPage >= pageCount} rel="next">
+                Next
+                <ChevronRight aria-hidden />
+              </PageLink>
+            </nav>
+          )}
+        </div>
+      </div>
     </>
   );
 }

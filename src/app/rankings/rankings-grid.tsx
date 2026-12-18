@@ -48,7 +48,7 @@ export function RankingsGrid({ items, total }: { items: RankedWeld[]; total: num
 
   return (
     <>
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.filter((item) => !removed.has(item.weld.id)).map((item, i) => (
           <li key={item.weld.id}>
             <WeldCard
