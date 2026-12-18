@@ -16,12 +16,15 @@ export function TimeAgo({ iso, className }: { iso: string; className?: string })
 export function PostAuthor({
   username,
   avatarPath,
+  score,
   createdAt,
   badge,
   className,
 }: {
   username: string;
   avatarPath: string | null;
+  /** Author's Weldrank score, shown after the handle. */
+  score?: number | null;
   createdAt: string;
   badge?: React.ReactNode;
   className?: string;
@@ -30,7 +33,7 @@ export function PostAuthor({
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
       <UserAvatar username={username} avatarPath={avatarPath} size={36} />
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
-        <UsernameLink username={username} />
+        <UsernameLink username={username} score={score} />
         {badge}
         <TimeAgo iso={createdAt} className="text-xs text-muted-foreground" />
       </div>

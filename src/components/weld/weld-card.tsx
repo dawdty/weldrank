@@ -10,7 +10,8 @@ import { UsernameLink } from "@/components/weld/username-link";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { useIsAdmin } from "@/components/admin/use-is-admin";
-import { weldImageUrl } from "@/lib/welds";
+import { UserScore } from "@/components/weld/user-score";
+import { formatScore as formatWeldScore, weldImageUrl } from "@/lib/welds";
 import type { WeldWithMeta } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -122,7 +123,7 @@ export function WeldCard({
             isDetail && "px-2.5 py-1 text-lg sm:text-xl",
           )}
         >
-          {score.toLocaleString()}
+          {formatWeldScore(score)}
           <span className={cn("ml-1 text-xs font-medium text-muted-foreground", isDetail && "sm:text-sm")}>pts</span>
         </span>
       </div>
@@ -216,7 +217,7 @@ export function WeldCard({
           <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
             <span className={cn(isArena && "max-sm:sr-only")}>by</span>
             <UserAvatar username={weld.username} avatarPath={weld.author_avatar_path} size={20} />
-            <UsernameLink username={weld.username} className="min-w-0 truncate" />
+            <UsernameLink username={weld.username} score={weld.author_score} className="min-w-0 truncate" />
           </span>
           {isDetail && (
             <>
@@ -263,7 +264,12 @@ export function WeldCard({
             )}
           >
             {weld.top_comment_username && (
-              <span className="font-medium text-primary">@{weld.top_comment_username} </span>
+              <span className="font-medium text-primary">
+                @{weld.top_comment_username}
+                {weld.top_comment_author_score != null && (
+                  <UserScore score={weld.top_comment_author_score} className="ml-1 font-normal not-italic" />
+                )}{" "}
+              </span>
             )}
             <span className="italic">“{weld.top_comment_body}”</span>
             {weld.top_comment_score != null && (

@@ -55,7 +55,7 @@ GoTrue hides trigger errors: a failed signup comes back as **"Database error sav
 
 ## Elo and rate limiting
 
-- Every weld starts at 1000. With `E = 1 / (1 + 10^((loser - winner) / 400))`, the winner gains `32 * (1 - E)` and the loser loses the same amount, so the total score is conserved. `wins` and `losses` are incremented.
+- Every weld starts at 0 (migration `20261221000000_zero_scores.sql` rebased existing welds by -1000; Elo only depends on differences, so nothing else changed). Scores may be negative. With `E = 1 / (1 + 10^((loser - winner) / 400))`, the winner gains `32 * (1 - E)` and the loser loses the same amount, so the total score is conserved. `wins` and `losses` are incremented.
 - Both weld rows are locked `for update` in id order, so concurrent votes cannot lose updates or deadlock.
 - Rate limit: 1 vote per 400 ms per `ip:<hash>` and, when signed in, also per `user:<uuid>`, kept in `vote_throttle`. It is a conditional upsert, so concurrent requests cannot both pass. Anonymous voting is allowed. The IP hash is computed server-side by `/api/vote`, and clients cannot call `cast_vote` directly.
 - `get_matchup` uses `order by random()` (a full scan). That is fine for thousands of welds, but should be revisited at around 100k.

@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarDays, MapPin, Swords, UserRound } from "lucide-react";
+import { CalendarDays, MapPin, Swords, Trophy, UserRound } from "lucide-react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { USER_SCORE_LABEL, UserScore } from "@/components/weld/user-score";
 import { createClient } from "@/lib/supabase/client";
-import { accountAgeDays } from "@/lib/welds";
+import { accountAgeDays, formatScore } from "@/lib/welds";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -50,11 +51,16 @@ export function UsernameLink({
   username,
   className,
   showAt = true,
+  score,
+  scoreClassName,
 }: {
   username: string;
   className?: string;
   /** Prefix with "@" (default true). */
   showAt?: boolean;
+  /** The user's Weldrank score (sum of their weld scores). When given, shown right after the handle. */
+  score?: number | null;
+  scoreClassName?: string;
 }) {
   const [state, setState] = useState<ProfileState | null>(null);
   const href = `/u/${encodeURIComponent(username)}`;
@@ -68,7 +74,7 @@ export function UsernameLink({
     );
   }
 
-  return (
+  const link = (
     <HoverCard onOpenChange={handleOpenChange}>
       <HoverCardTrigger
         delay={250}
@@ -103,6 +109,7 @@ export function UsernameLink({
               <Skeleton className="h-3.5 w-40" />
               <Skeleton className="h-3.5 w-32" />
               <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-3.5 w-28" />
             </>
           )}
           {state?.status === "error" && <p>Couldn&apos;t load profile.</p>}
@@ -116,6 +123,24 @@ export function UsernameLink({
               <p className="flex items-center gap-2">
                 <CalendarDays className="size-3.5 shrink-0" aria-hidden />
                 {formatAge(accountAgeDays(state.profile.created_at))}
+              </p>
+              <p className="flex items-center gap-2" title={USER_SCORE_LABEL}>
+                <Trophy className="size-3.5 shrink-0" aria-hidden />
+                <span>
+                  Weldrank score{" "}
+                  <span
+                    className={cn(
+                      "font-mono font-medium tabular-nums",
+                      state.profile.user_score > 0
+                        ? "text-primary"
+                        : state.profile.user_score < 0
+                          ? "text-destructive"
+                          : "text-foreground",
+                    )}
+                  >
+                    {formatScore(state.profile.user_score)}
+                  </span>
+                </span>
               </p>
               <p className="flex items-center gap-2">
                 <Swords className="size-3.5 shrink-0" aria-hidden />
@@ -134,5 +159,13 @@ export function UsernameLink({
         </Link>
       </HoverCardContent>
     </HoverCard>
+  );
+
+  if (score == null) return link;
+  return (
+    <span className="inline-flex max-w-full min-w-0 items-center gap-1">
+      {link}
+      <UserScore score={score} className={scoreClassName} />
+    </span>
   );
 }

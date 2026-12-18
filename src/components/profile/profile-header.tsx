@@ -3,11 +3,12 @@ import { CalendarDays, MapPin, Trophy, Upload, Vote, Flame } from "lucide-react"
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { formatLocation } from "@/lib/geo";
-import { accountAgeDays } from "@/lib/welds";
+import { accountAgeDays, formatScore } from "@/lib/welds";
 import type { Profile } from "@/lib/types";
 import { AdminBadge, BannedBadge } from "@/components/admin/admin-badge";
 import { BanControls } from "@/components/admin/ban-controls";
 import { BANNED_MESSAGE } from "@/lib/banned";
+import { UserScore } from "@/components/weld/user-score";
 import { AvatarEditor } from "./avatar-editor";
 import { UserAvatar } from "./user-avatar";
 
@@ -37,7 +38,7 @@ export function ProfileHeader({
   const stats = [
     { label: "Votes cast", value: numberFormat.format(profile.vote_count), icon: Vote },
     { label: "Welds", value: numberFormat.format(weldCount), icon: Flame },
-    { label: "Best score", value: bestScore == null ? "—" : numberFormat.format(Math.round(bestScore)), icon: Trophy },
+    { label: "Best score", value: bestScore == null ? "—" : formatScore(bestScore), icon: Trophy },
     { label: days === 1 ? "Day on site" : "Days on site", value: numberFormat.format(days), icon: CalendarDays },
   ];
 
@@ -64,6 +65,7 @@ export function ProfileHeader({
               <h1 id="profile-name" className="font-mono text-2xl font-semibold tracking-tight">
                 @{profile.username}
               </h1>
+              <UserScore score={profile.user_score} className="text-base" />
               {isSelf && <Badge variant="secondary">You</Badge>}
               {isAdmin && <AdminBadge />}
               {profile.is_banned && <BannedBadge />}

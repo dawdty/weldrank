@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { WeldCard } from "@/components/weld/weld-card";
 import { buttonVariants } from "@/components/ui/button";
-import { weldImageUrl } from "@/lib/welds";
+import { formatScore, weldImageUrl } from "@/lib/welds";
 import { cn } from "@/lib/utils";
 import { getWeld } from "./data";
 
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const weld = await getWeld(id);
   if (!weld) return { title: "Weld not found · Weldrank" };
   const title = `${weld.title} by @${weld.username} · Weldrank`;
-  const description = `Score ${Math.round(weld.score)} · ${weld.wins}W–${weld.losses}L${
+  const description = `Score ${formatScore(weld.score)} · ${weld.wins}W–${weld.losses}L${
     weld.tags.length ? ` · ${weld.tags.join(", ")}` : ""
   }`;
   const image = {

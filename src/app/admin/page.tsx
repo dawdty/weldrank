@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnbanButton } from "@/components/admin/ban-controls";
 import { StepUpBanner } from "@/components/admin/step-up-banner";
+import { UserScore } from "@/components/weld/user-score";
 import { getAdminViewer } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 import { AUDIT_LIMIT, getAdminDashboard, type AdminAction } from "./data";
@@ -80,13 +81,22 @@ async function AdminDashboard() {
                     className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10"
                   >
                     <div className="grid min-w-0 gap-0.5 text-sm">
-                      <Link href={`/u/${encodeURIComponent(b.username)}`} className="font-mono font-medium hover:underline">
-                        @{b.username}
-                      </Link>
+                      <span className="inline-flex min-w-0 items-center gap-1">
+                        <Link href={`/u/${encodeURIComponent(b.username)}`} className="truncate font-mono font-medium hover:underline">
+                          @{b.username}
+                        </Link>
+                        <ScoreFor id={b.user_id} scores={dashboard.scores} />
+                      </span>
                       <span className="text-xs text-muted-foreground">
                         Since {dateTime.format(new Date(b.banned_at))} ·{" "}
                         {b.banned_until ? `until ${dateTime.format(new Date(b.banned_until))}` : "permanent"}
-                        {b.banned_by_username && ` · by @${b.banned_by_username}`}
+                        {b.banned_by_username && (
+                          <>
+                            {" "}
+                            · by @{b.banned_by_username}
+                            {b.banned_by && <ScoreFor id={b.banned_by} scores={dashboard.scores} className="ml-1 align-middle" />}
+                          </>
+                        )}
                       </span>
                       {b.ban_reason && <span className="text-xs break-words">“{b.ban_reason}”</span>}
                     </div>
@@ -109,7 +119,7 @@ async function AdminDashboard() {
             ) : (
               <ol className="divide-y divide-border/60 rounded-xl bg-card ring-1 ring-foreground/10">
                 {dashboard.actions.map((a) => (
-                  <AuditRow key={a.id} action={a} usernames={dashboard.usernames} />
+                  <AuditRow key={a.id} action={a} usernames={dashboard.usernames} scores={dashboard.scores} />
                 ))}
               </ol>
             )}
@@ -139,7 +149,21 @@ function detailSummary(a: AdminAction): string | null {
   }
 }
 
-function AuditRow({ action: a, usernames }: { action: AdminAction; usernames: Map<string, string> }) {
+/** Weldrank score badge for a user id, when known. */
+function ScoreFor({ id, scores, className }: { id: string; scores: Map<string, number>; className?: string }) {
+  const score = scores.get(id);
+  return score == null ? null : <UserScore score={score} className={className} />;
+}
+
+function AuditRow({
+  action: a,
+  usernames,
+  scores,
+}: {
+  action: AdminAction;
+  usernames: Map<string, string>;
+  scores: Map<string, number>;
+}) {
   const adminName = usernames.get(a.admin_id);
   const targetName = a.target_user_id ? usernames.get(a.target_user_id) : undefined;
   const summary = detailSummary(a);
@@ -148,14 +172,18 @@ function AuditRow({ action: a, usernames }: { action: AdminAction; usernames: Ma
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <span className={cn("font-medium", a.action === "ban_user" && "text-destructive")}>{ACTION_LABEL[a.action]}</span>
         {targetName ? (
-          <Link href={`/u/${encodeURIComponent(targetName)}`} className="font-mono text-xs hover:underline">
-            @{targetName}
-          </Link>
+          <span className="inline-flex items-center gap-1">
+            <Link href={`/u/${encodeURIComponent(targetName)}`} className="font-mono text-xs hover:underline">
+              @{targetName}
+            </Link>
+            {a.target_user_id && <ScoreFor id={a.target_user_id} scores={scores} />}
+          </span>
         ) : (
           a.target_user_id && <span className="font-mono text-xs text-muted-foreground">deleted user</span>
         )}
         <span className="text-xs text-muted-foreground">
-          by {adminName ? `@${adminName}` : a.admin_id.slice(0, 8)} ·{" "}
+          by {adminName ? `@${adminName}` : a.admin_id.slice(0, 8)}
+          {adminName && <ScoreFor id={a.admin_id} scores={scores} className="ml-1 align-middle" />} ·{" "}
           <time dateTime={a.created_at}>{dateTime.format(new Date(a.created_at))}</time>
         </span>
       </div>

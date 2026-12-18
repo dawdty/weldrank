@@ -50,25 +50,36 @@ export async function getAdminDashboard(supabase: SupabaseClient) {
     .returns<AdminAction[]>();
   if (error) throw new Error(`Failed to load audit log: ${error.message}`);
 
+  const bansList = (bans.data ?? []) as ActiveBan[];
   const ids = new Set<string>();
   for (const a of actions ?? []) {
     ids.add(a.admin_id);
     if (a.target_user_id) ids.add(a.target_user_id);
   }
+  for (const b of bansList) {
+    ids.add(b.user_id);
+    if (b.banned_by) ids.add(b.banned_by);
+  }
   const usernames = new Map<string, string>();
+  /** Weldrank score (sum of weld scores) by user id, shown next to every handle. */
+  const scores = new Map<string, number>();
   if (ids.size > 0) {
     const { data: profiles } = await supabase
       .from("public_profiles")
-      .select("id, username")
+      .select("id, username, user_score")
       .in("id", [...ids])
-      .returns<{ id: string; username: string }[]>();
-    for (const p of profiles ?? []) usernames.set(p.id, p.username);
+      .returns<{ id: string; username: string; user_score: number }[]>();
+    for (const p of profiles ?? []) {
+      usernames.set(p.id, p.username);
+      scores.set(p.id, p.user_score);
+    }
   }
 
   return {
     mfaRequired: false as const,
-    bans: (bans.data ?? []) as ActiveBan[],
+    bans: bansList,
     actions: actions ?? [],
     usernames,
+    scores,
   };
 }

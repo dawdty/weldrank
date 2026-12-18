@@ -172,9 +172,9 @@ export async function POST(request: NextRequest) {
   // Insert succeeded but the view read failed: build the row ourselves.
   const { data: author } = await admin
     .from("public_profiles")
-    .select("username")
+    .select("username, user_score")
     .eq("id", user.id)
-    .maybeSingle<{ username: string }>();
+    .maybeSingle<{ username: string; user_score: number }>();
   const fallback: WeldWithMeta = {
     id: weldId,
     user_id: user.id,
@@ -183,7 +183,7 @@ export async function POST(request: NextRequest) {
     image_path: imagePath,
     width: image.width,
     height: image.height,
-    score: 1000,
+    score: 0, // new welds start at 0 (column default)
     wins: 0,
     losses: 0,
     tags,
@@ -197,6 +197,8 @@ export async function POST(request: NextRequest) {
     source_url: null,
     source_license: null,
     author_avatar_path: null,
+    author_score: author?.user_score ?? 0,
+    top_comment_author_score: null,
   };
   return NextResponse.json({ weld: fallback }, { status: 201 });
 }

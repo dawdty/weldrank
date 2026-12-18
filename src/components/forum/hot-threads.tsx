@@ -56,7 +56,7 @@ export function HotThreads({ threads }: { threads: ForumThread[] }) {
               <div className="mt-auto flex items-center justify-between gap-2 pt-1 text-xs text-muted-foreground">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <UserAvatar username={t.username} avatarPath={t.author_avatar_path} size={20} />
-                  <UsernameLink username={t.username} className="relative z-10 truncate text-xs" />
+                  <UsernameLink username={t.username} score={t.author_score} className="relative z-10 truncate text-xs" />
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   <span className="flex items-center gap-1" title={plural(t.reply_count, "reply", "replies")}>

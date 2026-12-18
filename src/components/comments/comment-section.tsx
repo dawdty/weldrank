@@ -258,7 +258,7 @@ function CommentItem({
       <UserAvatar username={comment.username} avatarPath={comment.author_avatar_path} size={24} className="mt-px" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
-          <UsernameLink username={comment.username} />
+          <UsernameLink username={comment.username} score={comment.author_score} />
           <time dateTime={comment.created_at} className="text-muted-foreground" title={new Date(comment.created_at).toLocaleString()}>
             {relativeTime(comment.created_at)}
           </time>

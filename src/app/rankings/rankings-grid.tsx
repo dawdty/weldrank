@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WeldCard } from "@/components/weld/weld-card";
+import { formatScore } from "@/lib/welds";
 import { rankTint } from "@/components/rankings/rank-tint";
 import { XIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -84,7 +85,7 @@ export function RankingsGrid({ items, total }: { items: RankedWeld[]; total: num
             <>
               <DialogTitle className="sr-only">{active.weld.title}</DialogTitle>
               <DialogDescription className="sr-only">
-                Rank {active.rank}, score {Math.round(active.weld.score)}, by @{active.weld.username}
+                Rank {active.rank}, score {formatScore(active.weld.score)}, by @{active.weld.username}
               </DialogDescription>
               <WeldCard
                 key={active.weld.id}

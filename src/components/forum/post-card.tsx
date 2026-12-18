@@ -24,7 +24,7 @@ export function PostCard({
   id,
   className,
 }: {
-  post: Pick<ForumPost | ForumThread, "username" | "author_avatar_path" | "created_at" | "body">;
+  post: Pick<ForumPost | ForumThread, "username" | "author_avatar_path" | "author_score" | "created_at" | "body">;
   isOp?: boolean;
   opening?: boolean;
   actions?: React.ReactNode;
@@ -44,6 +44,7 @@ export function PostCard({
         <PostAuthor
           username={post.username}
           avatarPath={post.author_avatar_path}
+          score={post.author_score}
           createdAt={post.created_at}
           badge={isOp ? <OpBadge /> : undefined}
         />

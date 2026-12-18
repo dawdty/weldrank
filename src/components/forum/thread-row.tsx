@@ -37,6 +37,7 @@ export function ThreadRow({
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const lastBy = thread.last_poster_username ?? thread.username;
+  const lastByScore = thread.last_poster_username ? thread.last_poster_score : thread.author_score;
   const recentlyHot = thread.recent_post_count >= 5;
   return (
     <article className="group relative flex gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40 focus-within:bg-muted/40 sm:gap-4">
@@ -58,7 +59,7 @@ export function ThreadRow({
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           {showCategory && <CategoryChip slug={thread.category_slug} name={thread.category_name} />}
           <span>
-            by <UsernameLink username={thread.username} className="relative z-10 text-xs" />
+            by <UsernameLink username={thread.username} score={thread.author_score} className="relative z-10 text-xs" />
           </span>
           <span aria-hidden>·</span>
           <TimeAgo iso={thread.created_at} />
@@ -72,7 +73,7 @@ export function ThreadRow({
 
         <p className="mt-1 text-xs text-muted-foreground sm:hidden">
           Last activity <TimeAgo iso={thread.last_post_at} /> by{" "}
-          <UsernameLink username={lastBy} className="relative z-10 text-xs" />
+          <UsernameLink username={lastBy} score={lastByScore} className="relative z-10 text-xs" />
         </p>
       </div>
 
@@ -86,8 +87,8 @@ export function ThreadRow({
 
       <div className="hidden w-40 shrink-0 flex-col justify-center text-right text-xs text-muted-foreground sm:flex">
         <TimeAgo iso={thread.last_post_at} className="text-foreground" />
-        <span className="truncate">
-          by <UsernameLink username={lastBy} className="relative z-10 text-xs" />
+        <span className="flex min-w-0 items-center justify-end gap-1">
+          by <UsernameLink username={lastBy} score={lastByScore} className="relative z-10 min-w-0 truncate text-xs" />
         </span>
       </div>
     </article>

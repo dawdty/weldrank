@@ -26,9 +26,9 @@ async function UserMenuInner() {
   const [{ data: profile }, { data: isAdmin }] = await Promise.all([
     supabase
       .from("public_profiles")
-      .select("username, avatar_path")
+      .select("username, avatar_path, user_score")
       .eq("id", user.id)
-      .maybeSingle<{ username: string; avatar_path: string | null }>(),
+      .maybeSingle<{ username: string; avatar_path: string | null; user_score: number }>(),
     supabase.rpc("is_admin"),
   ]);
 
@@ -40,6 +40,7 @@ async function UserMenuInner() {
       username={username}
       hasProfile={Boolean(profile)}
       avatarPath={profile?.avatar_path ?? null}
+      score={profile?.user_score ?? null}
       isAdmin={isAdmin === true}
     />
   );

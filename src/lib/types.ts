@@ -12,6 +12,7 @@ export type Profile = {
   location_updated_at: string | null;
   avatar_path: string | null; // path in the `avatars` bucket
   is_banned: boolean; // active ban (details are admin-only)
+  user_score: number; // Weldrank score: sum of this user's weld scores (may be negative)
 };
 
 /** Row of the public `weld_feed` view (welds joined with author + top comment). */
@@ -23,7 +24,7 @@ export type WeldWithMeta = {
   image_path: string; // storage path inside the `welds` bucket
   width: number | null;
   height: number | null;
-  score: number; // Elo, starts at 1000
+  score: number; // Elo (K=32), starts at 0, may be negative
   wins: number;
   losses: number;
   tags: string[];
@@ -38,6 +39,10 @@ export type WeldWithMeta = {
   source_url: string | null;
   source_license: string | null;
   author_avatar_path: string | null;
+  /** Author's Weldrank score (sum of their weld scores). */
+  author_score: number;
+  /** Top comment author's Weldrank score; null when there is no top comment. */
+  top_comment_author_score: number | null;
 };
 
 /** Row of the public `comment_feed` view. */
@@ -51,6 +56,7 @@ export type CommentWithMeta = {
   created_at: string;
   weld_title: string;
   author_avatar_path: string | null;
+  author_score: number; // author's Weldrank score
 };
 
 export type CommentVoteValue = -1 | 0 | 1;
@@ -115,6 +121,8 @@ export type ForumThread = {
   reply_count: number;
   recent_post_count: number; // posts (incl. opening post) in the last 48 h
   last_poster_username: string | null;
+  author_score: number; // thread author's Weldrank score
+  last_poster_score: number; // Weldrank score of last_poster_username (thread author if no replies)
 };
 
 /** Row of the public `forum_post_feed` view (replies only; opening post lives on the thread). */
@@ -126,4 +134,5 @@ export type ForumPost = {
   author_avatar_path: string | null;
   body: string;
   created_at: string;
+  author_score: number; // author's Weldrank score
 };
