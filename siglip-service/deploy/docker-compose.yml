@@ -1,0 +1,30 @@
+# Droplet deployment: SigLIP service behind Caddy (automatic HTTPS).
+# Usage (on the droplet, from siglip-service/): see deploy/droplet.md
+services:
+  siglip:
+    build:
+      context: ..
+    image: welderrank-siglip:latest
+    restart: unless-stopped
+    env_file: ../.env  # SIGLIP_API_KEY=..., optional SIGLIP_* tuning
+    environment:
+      SIGLIP_THREADS: "2"
+    expose:
+      - "8080"
+    mem_limit: 3g
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - siglip
+volumes:
+  caddy_data:
+  caddy_config:

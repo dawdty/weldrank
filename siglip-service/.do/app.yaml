@@ -1,0 +1,46 @@
+# DigitalOcean App Platform spec for the SigLIP classifier.
+#   doctl apps create --spec siglip-service/.do/app.yaml
+#   doctl apps update <APP_ID> --spec siglip-service/.do/app.yaml
+# Replace github.repo, then set SIGLIP_API_KEY (encrypted SECRET) - see README.md.
+name: welderrank-siglip
+region: nyc
+services:
+  - name: siglip
+    github:
+      repo: YOUR_GITHUB_USER/welderrank
+      branch: main
+      deploy_on_push: true
+    source_dir: siglip-service
+    dockerfile_path: siglip-service/Dockerfile
+    http_port: 8080
+    # 2 shared vCPU / 4 GB: steady state is ~1 GB but loading the full
+    # checkpoint (text + vision towers, fp32) peaks around 2-2.5 GB.
+    instance_size_slug: apps-s-2vcpu-4gb
+    instance_count: 1
+    health_check:
+      http_path: /healthz
+      initial_delay_seconds: 60
+      period_seconds: 15
+      timeout_seconds: 5
+      failure_threshold: 5
+      success_threshold: 1
+    envs:
+      - key: SIGLIP_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+        value: CHANGE_ME
+      - key: SIGLIP_THREADS
+        scope: RUN_TIME
+        value: "2"
+      - key: SIGLIP_MAX_CONCURRENCY
+        scope: RUN_TIME
+        value: "1"
+      - key: SIGLIP_WELD_THRESHOLD
+        scope: RUN_TIME
+        value: "0.5"
+      - key: SIGLIP_MIN_POS_LOGIT
+        scope: RUN_TIME
+        value: "-6"
+      - key: LOG_LEVEL
+        scope: RUN_TIME
+        value: INFO

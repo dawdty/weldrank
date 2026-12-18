@@ -1,0 +1,11 @@
+.venv
+.hf-cache
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.env
+.git
+tests
+deploy
+.do
+*.md
