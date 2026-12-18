@@ -48,8 +48,9 @@ export async function POST(request: Request) {
 
   if (error) {
     if (error.message?.includes("rate_limited")) return json({ error: "rate_limited" }, 429);
-    // P0001 = raise exception (validation, e.g. unknown weld / same weld); 22P02/23503 = bad ids.
-    if (error.code === "P0001" || error.code === "22P02" || error.code === "23503") {
+    // From cast_vote: P0002 = weld/profile not found, 22023 = same weld / bad ip hash,
+    // P0001 = other raised validation; 22P02/23503 = malformed or dangling ids.
+    if (["P0001", "P0002", "22023", "22P02", "23503"].includes(error.code ?? "")) {
       return json({ error: "invalid_vote" }, 400);
     }
     console.error("[api/vote] cast_vote failed", error.code, error.message);
