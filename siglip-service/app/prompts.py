@@ -58,7 +58,29 @@ WELD_NEGATIVE: dict[str, list[str]] = {
     "plant": ["a plant", "flowers", "a tree"],
     "screenshot": ["a screenshot of a phone", "a screenshot of a computer screen", "a website"],
     "text": ["a document with text", "a page of text", "a meme with text", "a receipt"],
-    "drawing": ["a drawing", "a cartoon", "an illustration", "a diagram"],
+    # Concepts are averaged, so diagrams/illustrations get their own concepts:
+    # one blended "drawing" concept lost to labelled welding-process diagrams.
+    "diagram": [
+        "a labeled technical diagram",
+        "a schematic diagram with numbered parts",
+        "an engineering drawing with dimensions",
+        "an infographic",
+    ],
+    "illustration": ["a cartoon", "a pencil drawing", "a vintage illustration", "a vintage poster"],
+    "welding machine": [
+        "a mig welding machine with a wire spool",
+        "a welding power source with cables",
+        "a welding torch with a hose",
+    ],
+    "gauges": ["pressure gauges on a gas regulator", "a gas cylinder"],
+    "micrograph": ["a microscope image of metal grain structure", "a metallography micrograph"],
+    "rusty metal": [
+        "rusty steel bars",
+        "rusty metal pipes standing upright",
+        "a corroded rebar grid",
+    ],
+    "soldering iron": ["soldering iron tips", "a soldering iron"],
+    "arc light": ["a bright welding arc with sparks", "sparks flying from an angle grinder"],
     "render": ["a 3d render", "a video game screenshot"],
     "abstract": ["an abstract pattern", "a blank image", "a black image", "a blurry photo"],
     "plain metal": [
@@ -69,7 +91,7 @@ WELD_NEGATIVE: dict[str, list[str]] = {
         "metal bolts and screws",
     ],
     "machinery": ["an engine", "machinery", "a car part"],
-    "tools": ["a welding machine", "a welding helmet", "hand tools", "an angle grinder"],
+    "tools": ["a welding helmet", "hand tools", "an angle grinder"],
     "solder": ["solder joints on a circuit board", "electronics"],
     "rope": ["a braided rope", "a metal chain", "a zipper"],
     "jewelry": ["jewelry", "a ring"],

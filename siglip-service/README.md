@@ -51,8 +51,16 @@ a softmax over "weld vs. not weld" would be wrong. Instead:
   embedding-averaged.
 - `margin = max(pos) − max(neg)`; absolute plausibility `max(pos) ≥ SIGLIP_MIN_POS_LOGIT`.
 - `weld_confidence = min(σ(margin/T), σ((max(pos) − SIGLIP_MIN_POS_LOGIT)/T))` ∈ [0,1].
-- `is_weld = weld_confidence ≥ SIGLIP_WELD_THRESHOLD`. At 0.5 this means
-  "positive beats every negative *and* is plausible on its own".
+- `is_weld = weld_confidence ≥ SIGLIP_WELD_THRESHOLD` (default 0.4). At 0.5 this
+  would mean "positive beats every negative *and* is plausible on its own"; 0.4
+  allows a slight negative margin so real welds are not rejected.
+
+Local eval (Dec 2026, siglip2-base-patch16-224, 85 hand-labelled Wikimedia
+Commons photos: 17 welds, 68 non-welds incl. diagrams, welders mid-arc, caulk,
+solder, rust): at 0.4, 0/17 welds rejected, 9/68 non-welds accepted (89%).
+Remaining false positives are mostly welding-process diagrams and photos of
+someone welding. `siglip2-so400m-patch14-384` was tried and was no better
+(caulk beads passed) at ~12x the latency, so base is the default.
 
 Tags: per group, softmax over that group's label logits (labels within a group
 are mutually exclusive); the top label is emitted if its probability ≥ the group
@@ -73,7 +81,7 @@ worse than no tag. Turn it on only after checking it with `scripts/eval.py`.
 | `SIGLIP_MAX_CONCURRENCY` | 1 | simultaneous forward passes (others queue) |
 | `SIGLIP_MAX_BYTES` | 1000000 | upload limit |
 | `SIGLIP_MAX_PIXELS` | 36000000 | decompression-bomb guard |
-| `SIGLIP_WELD_THRESHOLD` | 0.5 | on `weld_confidence` |
+| `SIGLIP_WELD_THRESHOLD` | 0.4 | on `weld_confidence` |
 | `SIGLIP_MIN_POS_LOGIT` | -6.0 | absolute floor for the best positive logit |
 | `SIGLIP_TEMPERATURE` | 1.5 | logit units; shapes confidence only |
 | `SIGLIP_TAG_THRESHOLD_{JOINT,PROCESS,MATERIAL,QUALITY}` | 0.55 / 0.55 / 0.55 / 0.6 | softmax prob for the top label |
