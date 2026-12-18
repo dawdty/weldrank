@@ -64,6 +64,9 @@ curl -s https://YOUR.DOMAIN/moderation/healthz   # moderation: {"ok":true,"model
 Next.js env: `SIGLIP_SERVICE_URL=https://YOUR.DOMAIN`, `SIGLIP_API_KEY` from `.env`,
 `MODERATION_SERVICE_URL=https://YOUR.DOMAIN`, `MODERATION_API_KEY` from `.env.moderation`.
 Optional tuning goes into the same env files (`SIGLIP_*` / `MODERATION_*`, see README).
+The weld cutoff `SIGLIP_WELD_THRESHOLD` defaults to **0.9** (no need to set it); the
+Next.js upload route also rejects anything below 0.9 (`WELD_MIN_CONFIDENCE`), so a
+lower value in `.env` will not let more uploads through without changing that too.
 
 ### Memory budget
 

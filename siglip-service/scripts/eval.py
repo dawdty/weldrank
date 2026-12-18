@@ -68,13 +68,13 @@ def main() -> None:
     labelled = [r for r in rows if r["expected"] is not None]
     if labelled:
         print("\nthreshold sweep (weld_confidence >= t):")
-        for t in (0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8):
+        for t in (0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95):
             tp = sum(r["expected"] and r["weld_confidence"] >= t for r in labelled)
             fn = sum(r["expected"] and r["weld_confidence"] < t for r in labelled)
             fp = sum((not r["expected"]) and r["weld_confidence"] >= t for r in labelled)
             tn = sum((not r["expected"]) and r["weld_confidence"] < t for r in labelled)
             acc = (tp + tn) / len(labelled)
-            print(f"  t={t:.1f} acc={acc:.3f} tp={tp} fn={fn} fp={fp} tn={tn}")
+            print(f"  t={t:.2f} acc={acc:.3f} tp={tp} fn={fn} fp={fp} tn={tn}")
     if rows:
         print(f"\nmean latency {sum(r['ms'] for r in rows) / len(rows):.0f}ms over {len(rows)} images")
     if args.csv and rows:

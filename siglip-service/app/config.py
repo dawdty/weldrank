@@ -43,7 +43,7 @@ class Settings:
     max_pixels: int = 36_000_000  # decompression-bomb guard (e.g. 6000x6000)
 
     # Weld decision rule (see app/scoring.py)
-    weld_threshold: float = 0.4
+    weld_threshold: float = 0.9
     min_pos_logit: float = -6.0
     temperature: float = 1.5
 
@@ -85,7 +85,7 @@ def load_settings() -> Settings:
         max_concurrency=max(1, _env_int("SIGLIP_MAX_CONCURRENCY", 1)),
         max_bytes=_env_int("SIGLIP_MAX_BYTES", 1_000_000),
         max_pixels=_env_int("SIGLIP_MAX_PIXELS", 36_000_000),
-        weld_threshold=_env_float("SIGLIP_WELD_THRESHOLD", 0.4),
+        weld_threshold=_env_float("SIGLIP_WELD_THRESHOLD", 0.9),
         min_pos_logit=_env_float("SIGLIP_MIN_POS_LOGIT", -6.0),
         temperature=_env_float("SIGLIP_TEMPERATURE", 1.5),
         tag_thresholds={

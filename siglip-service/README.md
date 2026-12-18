@@ -60,15 +60,30 @@ a softmax over "weld vs. not weld" would be wrong. Instead:
   embedding-averaged.
 - `margin = max(pos) − max(neg)`; absolute plausibility `max(pos) ≥ SIGLIP_MIN_POS_LOGIT`.
 - `weld_confidence = min(σ(margin/T), σ((max(pos) − SIGLIP_MIN_POS_LOGIT)/T))` ∈ [0,1].
-- `is_weld = weld_confidence ≥ SIGLIP_WELD_THRESHOLD` (default 0.4). At 0.5 this
-  would mean "positive beats every negative *and* is plausible on its own"; 0.4
-  allows a slight negative margin so real welds are not rejected.
+- `is_weld = weld_confidence ≥ SIGLIP_WELD_THRESHOLD` (default **0.9**, the
+  owner's acceptance cutoff). At 0.5 this would mean "positive beats every
+  negative *and* is plausible on its own"; 0.9 demands a clear margin
+  (`margin ≥ T·ln 9 ≈ 3.3` logits at T = 1.5, and `max(pos)` ≥ 3.3 above the
+  floor). The Next.js upload route (`POST /api/welds`) independently rejects
+  anything below `WELD_MIN_CONFIDENCE = 0.9` (`src/lib/types.ts`), so lowering
+  the service threshold alone does not loosen uploads.
 
 Local eval (Dec 2026, siglip2-base-patch16-224, 85 hand-labelled Wikimedia
 Commons photos: 17 welds, 68 non-welds incl. diagrams, welders mid-arc, caulk,
-solder, rust): at 0.4, 0/17 welds rejected, 9/68 non-welds accepted (89%).
-Remaining false positives are mostly welding-process diagrams and photos of
-someone welding. `siglip2-so400m-patch14-384` was tried and was no better
+solder, rust; `~/weldrank-eval/labeled` 7 + 54 and `holdout` 10 + 14):
+
+| threshold | welds rejected (fn) | non-welds accepted (fp) | accuracy |
+|---|---|---|---|
+| 0.4 (previous default) | 0/17 | 9/68 | 89% |
+| 0.5 | 2/17 | 6/68 | 91% |
+| 0.7 | 6/17 | 2/68 | 91% |
+| **0.9 (default)** | **10/17** | **1/68** | 87% |
+
+At 0.9 almost every non-weld is stopped (the one left is `not_weld/Gas_metal_arc_welding_9.jpg`,
+a MIG-welding photo, conf 0.95), but most genuine welds score 0.4–0.8 with
+this zero-shot prompt set and are rejected: users need a clear, tight close-up of
+the bead. At 0.4 the false positives were mostly welding-process diagrams and
+photos of someone welding. `siglip2-so400m-patch14-384` was tried and was no better
 (caulk beads passed) at ~12x the latency, so base is the default.
 
 Tags: per group, softmax over that group's label logits (labels within a group
@@ -184,7 +199,7 @@ gym, cartoon avatars) and lower `MODERATION_THRESHOLD` if anything trips.
 | `SIGLIP_MAX_CONCURRENCY` | 1 | simultaneous forward passes (others queue) |
 | `SIGLIP_MAX_BYTES` | 1000000 | upload limit |
 | `SIGLIP_MAX_PIXELS` | 36000000 | decompression-bomb guard |
-| `SIGLIP_WELD_THRESHOLD` | 0.4 | on `weld_confidence` |
+| `SIGLIP_WELD_THRESHOLD` | 0.9 | on `weld_confidence`; Next.js also enforces ≥ 0.9 (`WELD_MIN_CONFIDENCE`) |
 | `SIGLIP_MIN_POS_LOGIT` | -6.0 | absolute floor for the best positive logit |
 | `SIGLIP_TEMPERATURE` | 1.5 | logit units; shapes confidence only |
 | `SIGLIP_TAG_THRESHOLD_{JOINT,PROCESS,MATERIAL,QUALITY}` | 0.55 / 0.55 / 0.55 / 0.6 | softmax prob for the top label |
@@ -200,8 +215,10 @@ gym, cartoon avatars) and lower `MODERATION_THRESHOLD` if anything trips.
 `SIGLIP_MODEL`, `SIGLIP_THREADS`, `SIGLIP_MAX_CONCURRENCY` and `SIGLIP_MAX_PIXELS`
 apply to both modes.
 
-**The weld thresholds are priors, not tuned values** (the real checkpoint could
-not be downloaded in the dev environment). Tune before launch:
+**The weld threshold is a product decision, not a tuned optimum**: 0.9 trades
+many false rejects for very few false accepts (see the table above). Re-check
+with a bigger, more representative set (real user uploads) before changing it,
+and change `WELD_MIN_CONFIDENCE` in `src/lib/types.ts` too if you lower it:
 
 ```sh
 mkdir -p evalset/weld evalset/not_weld   # ~50+ images each, include hard negatives
@@ -209,9 +226,7 @@ python scripts/eval.py evalset --csv eval.csv
 ```
 
 It prints, per image, the decision, confidence, best positive/negative concept and
-logits, tags and latency, then an accuracy sweep over thresholds. Prefer false
-accepts over false rejects (a rejected genuine weld is a frustrated user; a
-non-weld still has to survive votes).
+logits, tags and latency, then an accuracy sweep over thresholds 0.2–0.95.
 
 ## Resources
 

@@ -15,9 +15,10 @@ Both are folded into one smooth score in [0, 1] (a soft AND)::
 
     weld_confidence = min(sigmoid(margin / T), sigmoid((max(pos) - min_pos_logit) / T))
 
-and ``is_weld = weld_confidence >= weld_threshold``. With the default threshold
-0.5 this is exactly "margin > 0 and max(pos) > min_pos_logit"; raising the
-threshold demands a wider margin. T (temperature, in logit units) only shapes
+and ``is_weld = weld_confidence >= weld_threshold``. At threshold 0.5 this is
+exactly "margin > 0 and max(pos) > min_pos_logit"; raising the threshold demands
+a wider margin. The default 0.9 requires margin >= T*ln(9) (~3.3 logits at
+T=1.5) and max(pos) >= min_pos_logit + ~3.3. T (temperature, in logit units) only shapes
 how quickly the confidence saturates.
 
 Tags: within each group the label logits *are* mutually exclusive, so there we

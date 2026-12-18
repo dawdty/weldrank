@@ -37,7 +37,7 @@ services:
         value: "1"
       - key: SIGLIP_WELD_THRESHOLD
         scope: RUN_TIME
-        value: "0.4"
+        value: "0.9"
       - key: SIGLIP_MIN_POS_LOGIT
         scope: RUN_TIME
         value: "-6"

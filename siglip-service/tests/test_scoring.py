@@ -70,7 +70,16 @@ def test_quality_enabled():
     assert r["tags"][-1]["label"] == "porosity"
 
 
+def test_default_threshold_is_strict():
+    assert S.weld_threshold == 0.9
+
+
 def test_threshold_env_tunable():
-    strict = Settings(api_key="x" * 16, weld_threshold=0.9)
-    r, _ = build_result(logits(pos=-2.0, neg=-3.0), L, strict)
-    assert r["is_weld"] is False
+    # small positive margin (confidence ~0.66): rejected at the strict default,
+    # accepted once the threshold is lowered
+    x = logits(pos=-2.0, neg=-3.0)
+    r, _ = build_result(x, L, S)
+    assert 0.5 < r["weld_confidence"] < 0.9 and r["is_weld"] is False
+    lenient = Settings(api_key="x" * 16, weld_threshold=0.4)
+    r, _ = build_result(x, L, lenient)
+    assert r["is_weld"] is True

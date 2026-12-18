@@ -71,6 +71,8 @@ export type SiglipResult = {
 export const VOTES_REQUIRED_TO_UPLOAD = 10;
 export const MAX_UPLOAD_BYTES = 1_000_000;
 export const WELD_BUCKET = "welds";
+/** Minimum SigLIP `weld_confidence` to accept an upload (mirrors SIGLIP_WELD_THRESHOLD; enforced in POST /api/welds too). */
+export const WELD_MIN_CONFIDENCE = 0.9;
 
 // ---------------------------------------------------------------------------
 // Avatars (profile pictures)

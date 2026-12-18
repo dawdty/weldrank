@@ -8,6 +8,7 @@ import {
   MAX_UPLOAD_BYTES,
   VOTES_REQUIRED_TO_UPLOAD,
   WELD_BUCKET,
+  WELD_MIN_CONFIDENCE,
   type SiglipResult,
   type WeldWithMeta,
 } from "@/lib/types";
@@ -111,10 +112,11 @@ export async function POST(request: NextRequest) {
     return err(503, "The weld checker is offline right now, so we can't verify uploads. Try again in a few minutes.");
   }
 
-  if (!verdict.is_weld) {
+  // Defence in depth: enforce the cutoff here too, in case the service runs with a lower threshold.
+  if (!verdict.is_weld || verdict.weld_confidence < WELD_MIN_CONFIDENCE) {
     return err(
       422,
-      "This doesn't look like a weld to our checker. Upload a clear, close photo of a weld bead or joint.",
+      "Our checker isn't sure this is a weld. Try a clear close-up of the weld bead or joint, in good light and filling most of the frame.",
       { weld_confidence: verdict.weld_confidence },
     );
   }

@@ -26,6 +26,12 @@ def test_default_mode_is_weld(monkeypatch):
     assert s.mode == "weld" and s.active_max_bytes == 1_000_000
 
 
+def test_default_weld_threshold(monkeypatch):
+    monkeypatch.setenv("SIGLIP_API_KEY", "k" * 32)
+    monkeypatch.delenv("SIGLIP_WELD_THRESHOLD", raising=False)
+    assert load_settings().weld_threshold == 0.9
+
+
 def test_moderation_mode_needs_moderation_key(monkeypatch):
     monkeypatch.setenv("SERVICE_MODE", "moderation")
     monkeypatch.setenv("SIGLIP_API_KEY", "k" * 32)
