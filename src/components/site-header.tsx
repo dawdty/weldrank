@@ -6,6 +6,7 @@ import { UserMenu } from "@/components/auth/user-menu";
 const NAV = [
   { href: "/", label: "Vote" },
   { href: "/rankings", label: "Rankings" },
+  { href: "/discuss", label: "Discuss" },
   { href: "/upload", label: "Upload" },
 ];
 

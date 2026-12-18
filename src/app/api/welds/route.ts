@@ -178,6 +178,7 @@ export async function POST(request: NextRequest) {
     source_credit: null,
     source_url: null,
     source_license: null,
+    author_avatar_path: null,
   };
   return NextResponse.json({ weld: fallback }, { status: 201 });
 }

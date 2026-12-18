@@ -10,6 +10,7 @@ export type Profile = {
   location_region: string | null;
   location_country: string | null;
   location_updated_at: string | null;
+  avatar_path: string | null; // path in the `avatars` bucket
 };
 
 /** Row of the public `weld_feed` view (welds joined with author + top comment). */
@@ -35,6 +36,7 @@ export type WeldWithMeta = {
   source_credit: string | null;
   source_url: string | null;
   source_license: string | null;
+  author_avatar_path: string | null;
 };
 
 /** Row of the public `comment_feed` view. */
@@ -47,6 +49,7 @@ export type CommentWithMeta = {
   score: number;
   created_at: string;
   weld_title: string;
+  author_avatar_path: string | null;
 };
 
 export type CommentVoteValue = -1 | 0 | 1;
@@ -68,3 +71,56 @@ export type SiglipResult = {
 export const VOTES_REQUIRED_TO_UPLOAD = 10;
 export const MAX_UPLOAD_BYTES = 1_000_000;
 export const WELD_BUCKET = "welds";
+
+// ---------------------------------------------------------------------------
+// Avatars (profile pictures)
+export const AVATAR_SIZE = 250; // px, square
+export const AVATAR_BUCKET = "avatars";
+export const MAX_AVATAR_UPLOAD_BYTES = 2_000_000; // raw upload cap; stored file is ~10-40 KB webp
+
+/** Moderation service response (POST {MODERATION_SERVICE_URL}/moderate). */
+export type ModerationResult = {
+  allowed: boolean;
+  explicit_score: number; // 0..1, higher = more likely explicit
+  flags: { label: string; score: number }[]; // flagged concepts above their threshold
+  model: string;
+};
+
+// ---------------------------------------------------------------------------
+// Forum ("Discuss")
+export type ForumCategory = {
+  slug: string;
+  name: string;
+  description: string;
+  sort_order: number; // ascending = estimated most-used first
+  thread_count: number;
+  last_post_at: string | null;
+};
+
+/** Row of the public `forum_thread_feed` view. */
+export type ForumThread = {
+  id: string;
+  category_slug: string;
+  category_name: string;
+  user_id: string;
+  username: string;
+  author_avatar_path: string | null;
+  title: string;
+  body: string; // opening post, plain text
+  created_at: string;
+  last_post_at: string;
+  reply_count: number;
+  recent_post_count: number; // posts (incl. opening post) in the last 48 h
+  last_poster_username: string | null;
+};
+
+/** Row of the public `forum_post_feed` view (replies only; opening post lives on the thread). */
+export type ForumPost = {
+  id: string;
+  thread_id: string;
+  user_id: string;
+  username: string;
+  author_avatar_path: string | null;
+  body: string;
+  created_at: string;
+};
