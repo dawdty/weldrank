@@ -13,11 +13,13 @@ const SILVER = "oklch(0.80 0.01 250)";
 const BRONZE = "oklch(0.62 0.11 55)";
 
 /** Max share of the tier colour in the fill behind text (see contrast note above). */
-const FILL_MAX = 10;
-/** Share at the top of the text area (the gradient rises from the bottom). */
-const FILL_MIN = 3;
-/** Ring is decorative (no text on it), so it can be much stronger. */
-const RING_MAX = 70;
+// Dark, hue-carrying fills (L≈0.32–0.34) so muted text (L 0.72) keeps ≥4.5:1 while the tier colour is obvious.
+const FILL_GOLD = "oklch(0.34 0.075 85)";
+const FILL_SILVER = "oklch(0.34 0.012 250)";
+const FILL_BRONZE = "oklch(0.32 0.07 50)";
+/** Where the tail ends: darker than --card (L 0.27) — "progressively darker". */
+const FILL_FLOOR = "oklch(0.19 0.004 56)";
+const RING_MAX = 85;
 
 export type RankTint = {
   /** The tier colour after fading (a CSS colour). */
@@ -45,15 +47,16 @@ function fade(rank: number, total: number) {
 
 export function rankTint(rank: number, total: number): RankTint {
   const tier = rank === 1 ? GOLD : rank === 2 ? SILVER : BRONZE;
+  const base = rank === 1 ? FILL_GOLD : rank === 2 ? FILL_SILVER : FILL_BRONZE;
   const strength = fade(rank, total);
   const pct = round(strength * 100);
   const accent = strength >= 1 ? tier : `color-mix(in oklch, ${tier} ${pct}%, var(--card))`;
-  const bottom = round(FILL_MAX * strength);
-  const top = round(FILL_MIN * strength);
+  // Ranks 4+ slide from bronze toward a floor darker than the card.
+  const solid = strength >= 1 ? base : `color-mix(in oklch, ${FILL_BRONZE} ${pct}%, ${FILL_FLOOR})`;
   return {
     accent,
-    fill: `linear-gradient(to top, color-mix(in oklch, ${accent} ${bottom}%, var(--card)), color-mix(in oklch, ${accent} ${top}%, var(--card)) 70%)`,
-    ring: `color-mix(in oklch, ${tier} ${round(RING_MAX * strength)}%, transparent)`,
+    fill: `linear-gradient(to top, ${solid}, color-mix(in oklch, ${solid} 70%, var(--card)))`,
+    ring: `color-mix(in oklch, ${tier} ${round(RING_MAX * Math.max(strength, 0.15))}%, transparent)`,
     strength,
   };
 }

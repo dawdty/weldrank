@@ -13,9 +13,9 @@ export function SignInButton() {
       ? "/login"
       : `/login?next=${encodeURIComponent(pathname)}`;
   return (
-    <Link href={href} className={buttonVariants({ size: "sm" })}>
+    <Link href={href} className={buttonVariants({ size: "sm" })} aria-label="Sign in">
       <LogIn />
-      Sign in
+      <span className="hidden sm:inline">Sign in</span>
     </Link>
   );
 }

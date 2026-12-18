@@ -40,7 +40,7 @@ export function UserMenuDropdown({
           render={<Button variant="ghost" size="sm" className="gap-2 pr-1.5 pl-1" aria-label={`Account menu for @${username}`} />}
         >
           <UserAvatar username={username} avatarPath={avatarPath} size={24} />
-          <span className="max-w-32 truncate font-mono text-sm">@{username}</span>
+          <span className="hidden max-w-32 truncate font-mono text-sm sm:inline">@{username}</span>
           <ChevronDown className="size-3.5 text-muted-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">

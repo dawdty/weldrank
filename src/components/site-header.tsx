@@ -14,19 +14,19 @@ const NAV = [
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight" aria-label="Weldrank home">
           <Flame className="size-5 text-primary" />
-          Weldrank
+          <span className="hidden sm:inline">Weldrank</span>
         </Link>
-        <nav className="flex items-center gap-1">
+        <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] sm:flex-none sm:gap-1">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            <Link key={n.href} href={n.href} className={buttonVariants({ variant: "ghost", size: "sm", className: "shrink-0 px-2 sm:px-3" })}>
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <ActiveUsersBadge />
           <UserMenu />
         </div>
