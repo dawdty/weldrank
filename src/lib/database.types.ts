@@ -264,6 +264,9 @@ export type Database = {
           title: string;
           user_id: string;
           weld_confidence: number | null;
+          source_credit: string | null;
+          source_url: string | null;
+          source_license: string | null;
           width: number | null;
           wins: number;
         };
@@ -279,6 +282,9 @@ export type Database = {
           title: string;
           user_id: string;
           weld_confidence?: number | null;
+          source_credit?: string | null;
+          source_url?: string | null;
+          source_license?: string | null;
           width?: number | null;
           wins?: number;
         };
@@ -294,6 +300,9 @@ export type Database = {
           title?: string;
           user_id?: string;
           weld_confidence?: number | null;
+          source_credit?: string | null;
+          source_url?: string | null;
+          source_license?: string | null;
           width?: number | null;
           wins?: number;
         };
@@ -388,6 +397,9 @@ export type Database = {
           user_id: string | null;
           username: string | null;
           weld_confidence: number | null;
+          source_credit: string | null;
+          source_url: string | null;
+          source_license: string | null;
           width: number | null;
           wins: number | null;
         };

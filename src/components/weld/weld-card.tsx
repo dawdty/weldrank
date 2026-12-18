@@ -195,6 +195,25 @@ export function WeldCard({
             </>
           )}
         </p>
+        {isDetail && weld.source_credit && (
+          <p className="text-[11px] text-muted-foreground">
+            Photo:{" "}
+            {weld.source_url ? (
+              <a
+                href={weld.source_url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                onClick={(e) => e.stopPropagation()}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {weld.source_credit}
+              </a>
+            ) : (
+              weld.source_credit
+            )}
+            {weld.source_license && <span>, {weld.source_license}</span>}
+          </p>
+        )}
         {weld.top_comment_body && mode !== "expanded" && !open && (
           <p className="line-clamp-2 text-xs leading-relaxed text-card-foreground opacity-80">
             {weld.top_comment_username && (

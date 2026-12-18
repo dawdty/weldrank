@@ -175,6 +175,9 @@ export async function POST(request: NextRequest) {
     top_comment_body: null,
     top_comment_score: null,
     top_comment_username: null,
+    source_credit: null,
+    source_url: null,
+    source_license: null,
   };
   return NextResponse.json({ weld: fallback }, { status: 201 });
 }

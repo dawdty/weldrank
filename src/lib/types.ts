@@ -31,6 +31,10 @@ export type WeldWithMeta = {
   top_comment_body: string | null;
   top_comment_score: number | null;
   top_comment_username: string | null;
+  /** Photo credit for openly licensed sourced photos; null for user photos. */
+  source_credit: string | null;
+  source_url: string | null;
+  source_license: string | null;
 };
 
 /** Row of the public `comment_feed` view. */
