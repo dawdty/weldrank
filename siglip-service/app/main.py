@@ -50,7 +50,7 @@ def create_app(
         app.state.sem = asyncio.Semaphore(settings.max_concurrency)
         yield
 
-    app = FastAPI(title="welderrank-siglip", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="weldrank-siglip", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
     def too_large() -> HTTPException:
         return HTTPException(413, f"file exceeds {settings.max_bytes} bytes")

@@ -12,7 +12,7 @@ import { RankingsGridSkeleton, RankingsHeader } from "./rankings-skeleton";
 import { SortToggle, type SortOrder } from "./sort-toggle";
 
 export const metadata: Metadata = {
-  title: "Rankings · Welderrank",
+  title: "Rankings · Weldrank",
   description: "Every weld ranked by head-to-head votes.",
 };
 

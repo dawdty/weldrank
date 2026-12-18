@@ -141,7 +141,7 @@ export async function resolveGeo(
 
   try {
     const res = await (opts.fetchImpl ?? fetch)(buildFallbackUrl(base, target), {
-      headers: { accept: "application/json", "user-agent": "welderrank/1.0" },
+      headers: { accept: "application/json", "user-agent": "weldrank/1.0" },
       signal: AbortSignal.timeout(opts.timeoutMs ?? 1500),
       cache: "no-store",
     });

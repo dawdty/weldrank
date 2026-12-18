@@ -1,4 +1,4 @@
--- Welderrank initial schema.
+-- Weldrank initial schema.
 -- Source of truth for CONTRACT.md "Database". Mirror any change in src/lib/database.types.ts.
 --
 -- Security model in one paragraph:

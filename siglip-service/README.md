@@ -1,6 +1,6 @@
-# welderrank SigLIP service
+# weldrank SigLIP service
 
-Zero-shot "is this a weld?" + tag classifier for Welderrank uploads, built on
+Zero-shot "is this a weld?" + tag classifier for Weldrank uploads, built on
 **SigLIP 2** (`google/siglip2-base-patch16-224`) with FastAPI, CPU-only torch.
 Only the Next.js server (`src/lib/siglip.ts`) calls it, so there is no CORS.
 
@@ -129,7 +129,7 @@ doctl auth init
 # edit github.repo in .do/app.yaml first
 doctl apps spec validate siglip-service/.do/app.yaml
 doctl apps create --spec siglip-service/.do/app.yaml
-APP_ID=$(doctl apps list --format ID,Spec.Name --no-header | awk '$2=="welderrank-siglip"{print $1}')
+APP_ID=$(doctl apps list --format ID,Spec.Name --no-header | awk '$2=="weldrank-siglip"{print $1}')
 ```
 
 Set the secret (never commit the real value): in the control panel → App →

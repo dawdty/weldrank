@@ -1,4 +1,4 @@
--- Welderrank seed (runs on `supabase db reset` against a LOCAL stack only).
+-- Weldrank seed (runs on `supabase db reset` against a LOCAL stack only).
 --
 -- Intentionally empty. Profiles are created by the `on_auth_user_created` trigger,
 -- and welds must reference a real storage object plus pass SigLIP, so hand-written

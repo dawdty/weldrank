@@ -13,8 +13,8 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const weld = await getWeld(id);
-  if (!weld) return { title: "Weld not found · Welderrank" };
-  const title = `${weld.title} by @${weld.username} · Welderrank`;
+  if (!weld) return { title: "Weld not found · Weldrank" };
+  const title = `${weld.title} by @${weld.username} · Weldrank`;
   const description = `Score ${Math.round(weld.score)} · ${weld.wins}W–${weld.losses}L${
     weld.tags.length ? ` · ${weld.tags.join(", ")}` : ""
   }`;

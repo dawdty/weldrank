@@ -8,8 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { VOTES_REQUIRED_TO_UPLOAD } from "@/lib/types";
 
-const STORAGE_KEY = "welderrank:vote-gate-dismissed";
-const CHANGE_EVENT = "welderrank:vote-gate-change";
+const STORAGE_KEY = "weldrank:vote-gate-dismissed";
+const CHANGE_EVENT = "weldrank:vote-gate-change";
 const PANEL_ID = "vote-gate-panel";
 const TRACK_ID = "vote-gate-track";
 

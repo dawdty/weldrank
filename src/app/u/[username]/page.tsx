@@ -17,11 +17,11 @@ type Props = { params: Promise<{ username: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
   const profile = await getProfileByUsername(username);
-  if (!profile) return { title: "Welder not found · Welderrank" };
+  if (!profile) return { title: "Welder not found · Weldrank" };
   const location = formatLocation(profile);
   return {
-    title: `@${profile.username} · Welderrank`,
-    description: `Welds and comments by @${profile.username}${location ? ` from ${location}` : ""} on Welderrank.`,
+    title: `@${profile.username} · Weldrank`,
+    description: `Welds and comments by @${profile.username}${location ? ` from ${location}` : ""} on Weldrank.`,
   };
 }
 

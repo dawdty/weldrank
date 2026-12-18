@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Welderrank SigLIP 2 classifier (CPU). Model weights are baked into the image.
+# Weldrank SigLIP 2 classifier (CPU). Model weights are baked into the image.
 FROM python:3.11-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

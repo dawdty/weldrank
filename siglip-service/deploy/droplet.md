@@ -6,7 +6,7 @@ Cheaper than App Platform for an always-on CPU service and gives you SSH for deb
 
 ```sh
 # 2 vCPU / 4 GB (Basic, regular). 2 GB works only if you add swap; startup peaks ~2-2.5 GB.
-doctl compute droplet create welderrank-siglip \
+doctl compute droplet create weldrank-siglip \
   --region nyc3 --size s-2vcpu-4gb --image docker-20-04 \
   --ssh-keys "$(doctl compute ssh-key list --format ID --no-header | head -1)" \
   --enable-monitoring --wait
@@ -35,7 +35,7 @@ doctl compute firewall create --name siglip-fw \
 
 ```sh
 ssh root@<IP>
-git clone https://github.com/YOUR_GITHUB_USER/welderrank.git && cd welderrank/siglip-service
+git clone https://github.com/YOUR_GITHUB_USER/weldrank.git && cd weldrank/siglip-service
 echo "SIGLIP_API_KEY=$(openssl rand -hex 32)" > .env && chmod 600 .env && cat .env  # copy into Vercel/Next env
 sed -i 's/siglip.example.com/YOUR.DOMAIN/' deploy/Caddyfile
 docker compose -f deploy/docker-compose.yml up -d --build   # first build downloads ~1.5 GB of weights
@@ -45,10 +45,10 @@ curl -s https://YOUR.DOMAIN/healthz
 ## Plain `docker run` (no compose)
 
 ```sh
-docker build -t welderrank-siglip siglip-service
+docker build -t weldrank-siglip siglip-service
 docker network create siglip
 docker run -d --name siglip --network siglip --restart unless-stopped \
-  --env-file siglip-service/.env -e SIGLIP_THREADS=2 --memory 3g welderrank-siglip
+  --env-file siglip-service/.env -e SIGLIP_THREADS=2 --memory 3g weldrank-siglip
 docker run -d --name caddy --network siglip --restart unless-stopped \
   -p 80:80 -p 443:443 -p 443:443/udp \
   -v $PWD/siglip-service/deploy/Caddyfile:/etc/caddy/Caddyfile:ro \
@@ -60,5 +60,5 @@ docker run -d --name caddy --network siglip --restart unless-stopped \
 ## Update
 
 ```sh
-cd welderrank && git pull && docker compose -f siglip-service/deploy/docker-compose.yml up -d --build
+cd weldrank && git pull && docker compose -f siglip-service/deploy/docker-compose.yml up -d --build
 ```

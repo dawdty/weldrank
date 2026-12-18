@@ -2,12 +2,12 @@
 #   doctl apps create --spec siglip-service/.do/app.yaml
 #   doctl apps update <APP_ID> --spec siglip-service/.do/app.yaml
 # Replace github.repo, then set SIGLIP_API_KEY (encrypted SECRET) - see README.md.
-name: welderrank-siglip
+name: weldrank-siglip
 region: nyc
 services:
   - name: siglip
     github:
-      repo: dawdty/welderrank
+      repo: dawdty/weldrank
       branch: main
       deploy_on_push: true
     source_dir: siglip-service

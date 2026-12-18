@@ -9,7 +9,7 @@ const oxanium = Oxanium({ variable: "--font-oxanium", subsets: ["latin"] });
 const firaCode = Fira_Code({ variable: "--font-fira-code", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Welderrank",
+  title: "Weldrank",
   description: "Pick the better weld. Climb the rankings.",
 };
 

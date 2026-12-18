@@ -9,8 +9,8 @@ import { UploadForm } from "@/components/upload/upload-form";
 import { UploadLocked } from "@/components/upload/upload-locked";
 
 export const metadata: Metadata = {
-  title: "Upload a weld · Welderrank",
-  description: "Submit a photo of your weld to the Welderrank arena.",
+  title: "Upload a weld · Weldrank",
+  description: "Submit a photo of your weld to the Weldrank arena.",
 };
 
 export default function UploadPage() {

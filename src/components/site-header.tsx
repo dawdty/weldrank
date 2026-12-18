@@ -15,7 +15,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
           <Flame className="size-5 text-primary" />
-          Welderrank
+          Weldrank
         </Link>
         <nav className="flex items-center gap-1">
           {NAV.map((n) => (

@@ -4,7 +4,7 @@ services:
   siglip:
     build:
       context: ..
-    image: welderrank-siglip:latest
+    image: weldrank-siglip:latest
     restart: unless-stopped
     env_file: ../.env  # SIGLIP_API_KEY=..., optional SIGLIP_* tuning
     environment:
