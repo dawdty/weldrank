@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { ChevronDown, LogOut, Upload, User } from "lucide-react";
+import { ChevronDown, LogOut, ShieldCheck, Upload, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,10 +23,13 @@ export function UserMenuDropdown({
   username,
   hasProfile,
   avatarPath = null,
+  isAdmin = false,
 }: {
   username: string;
   hasProfile: boolean;
   avatarPath?: string | null;
+  /** Server-checked is_admin(); only admins get the "Admin" item. */
+  isAdmin?: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -59,6 +62,12 @@ export function UserMenuDropdown({
             <Upload />
             Upload a weld
           </MenuPrimitive.LinkItem>
+          {isAdmin && (
+            <MenuPrimitive.LinkItem closeOnClick className={itemClass} render={<Link href="/admin" />}>
+              <ShieldCheck />
+              Admin
+            </MenuPrimitive.LinkItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onClick={() => formRef.current?.requestSubmit()}>
             <LogOut />

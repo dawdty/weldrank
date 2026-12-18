@@ -10,6 +10,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { UsernameLink } from "@/components/weld/username-link";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { useIsAdmin } from "@/components/admin/use-is-admin";
+import { BANNED_MESSAGE, isBannedError } from "@/lib/banned";
 import { createClient } from "@/lib/supabase/client";
 import type { CommentVoteValue, CommentWithMeta } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -36,6 +39,7 @@ export function CommentSection({
   onCountChange?: (count: number) => void;
 }) {
   const supabase = useMemo(() => createClient(), []);
+  const isAdmin = useIsAdmin();
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [comments, setComments] = useState<CommentWithMeta[]>([]);
   const [myVotes, setMyVotes] = useState<Record<string, CommentVoteValue>>({});
@@ -125,7 +129,7 @@ export function CommentSection({
         setComments((list) =>
           list.map((c) => (c.id === comment.id ? { ...c, score: c.score - next + previous } : c)),
         );
-        toast.error("Couldn't save your vote", { description: error.message });
+        toast.error("Couldn't save your vote", { description: isBannedError(error) ? BANNED_MESSAGE : error.message });
         return;
       }
       if (typeof data === "number") {
@@ -150,6 +154,10 @@ export function CommentSection({
     },
     [comments, supabase],
   );
+
+  const adminRemoved = useCallback((id: string) => {
+    setComments((list) => list.filter((c) => c.id !== id));
+  }, []);
 
   const added = useCallback((comment: CommentWithMeta) => {
     setComments((list) => [comment, ...list.filter((c) => c.id !== comment.id)]);
@@ -213,8 +221,10 @@ export function CommentSection({
                   comment={comment}
                   myVote={myVotes[comment.id] ?? 0}
                   isOwner={viewer?.id === comment.user_id}
+                  isAdmin={isAdmin}
                   onVote={vote}
                   onDelete={remove}
+                  onAdminRemoved={adminRemoved}
                 />
               </motion.li>
             ))}
@@ -229,14 +239,18 @@ function CommentItem({
   comment,
   myVote,
   isOwner,
+  isAdmin,
   onVote,
   onDelete,
+  onAdminRemoved,
 }: {
   comment: CommentWithMeta;
   myVote: CommentVoteValue;
   isOwner: boolean;
+  isAdmin: boolean;
   onVote: (c: CommentWithMeta, v: 1 | -1) => void;
   onDelete: (c: CommentWithMeta) => void;
+  onAdminRemoved: (id: string) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   return (
@@ -273,6 +287,11 @@ function CommentItem({
                 Delete
               </Button>
             )}
+          </div>
+        )}
+        {isAdmin && !isOwner && (
+          <div className="mt-1">
+            <AdminDeleteButton type="comment" id={comment.id} onDeleted={() => onAdminRemoved(comment.id)} className="-ml-2" />
           </div>
         )}
       </div>
@@ -341,7 +360,7 @@ function CommentForm({
       .single();
     if (error || !inserted) {
       setSubmitting(false);
-      toast.error("Couldn't post comment", { description: error?.message });
+      toast.error("Couldn't post comment", { description: isBannedError(error) ? BANNED_MESSAGE : error?.message });
       return;
     }
     const { data: row } = await supabase.from("comment_feed").select("*").eq("id", inserted.id).maybeSingle();

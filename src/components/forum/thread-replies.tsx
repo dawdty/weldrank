@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { createClient } from "@/lib/supabase/client";
 import type { ForumPost } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -22,12 +23,15 @@ export function ThreadReplies({
   threadAuthorId,
   initialReplies,
   viewerId,
+  viewerIsAdmin = false,
   loginHref,
 }: {
   threadId: string;
   threadAuthorId: string;
   initialReplies: ForumPost[];
   viewerId: string | null;
+  /** Server-checked is_admin(); shows "Remove" on others' replies (the DB authorises it). */
+  viewerIsAdmin?: boolean;
   loginHref: string;
 }) {
   const supabase = useMemo(() => createClient(), []);
@@ -84,6 +88,12 @@ export function ThreadReplies({
                   actions={
                     viewerId === reply.user_id ? (
                       <DeleteButton label="Delete reply" onConfirm={() => remove(reply)} />
+                    ) : viewerIsAdmin ? (
+                      <AdminDeleteButton
+                        type="forum_post"
+                        id={reply.id}
+                        onDeleted={() => setReplies((list) => list.filter((r) => r.id !== reply.id))}
+                      />
                     ) : undefined
                   }
                 />

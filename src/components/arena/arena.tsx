@@ -13,6 +13,7 @@ import { useVoteProgress } from "@/hooks/use-vote-progress";
 import { VoteGate, isGateDialogOpen, useGateDismissed } from "@/components/arena/vote-gate";
 import { ScoreDelta } from "@/components/arena/score-delta";
 import { ArenaEmpty, ArenaError, ArenaSkeleton } from "@/components/arena/arena-states";
+import { BANNED_MESSAGE } from "@/lib/banned";
 
 export type Pair = [WeldWithMeta, WeldWithMeta];
 
@@ -57,6 +58,7 @@ async function postVote(winnerId: string, loserId: string): Promise<VoteResponse
     });
     if (res.status === 429) return { kind: "rate_limited" };
     const body = (await res.json().catch(() => null)) as (CastVoteResult & { error?: string }) | null;
+    if (res.status === 403 && body?.error === "banned") return { kind: "error", message: BANNED_MESSAGE };
     if (!res.ok || !body) {
       return {
         kind: "error",

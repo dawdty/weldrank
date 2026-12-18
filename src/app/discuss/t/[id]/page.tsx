@@ -6,6 +6,8 @@ import { PostCard } from "@/components/forum/post-card";
 import { TimeAgo } from "@/components/forum/post-meta";
 import { ThreadReplies } from "@/components/forum/thread-replies";
 import { CategoryChip } from "@/components/forum/thread-row";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { getAdminViewer } from "@/lib/admin";
 import { getUser } from "@/lib/supabase/server";
 import { getReplies, getThread } from "../../data";
 
@@ -30,8 +32,9 @@ export default async function ThreadPage({ params }: Props) {
   const thread = await getThread(id);
   if (!thread) notFound();
 
-  const [replies, viewer] = await Promise.all([getReplies(thread.id), getUser()]);
+  const [replies, viewer, admin] = await Promise.all([getReplies(thread.id), getUser(), getAdminViewer()]);
   const isOwner = viewer?.id === thread.user_id;
+  const isAdmin = admin !== null;
   const loginHref = `/login?next=${encodeURIComponent(`/discuss/t/${thread.id}`)}`;
 
   return (
@@ -62,7 +65,13 @@ export default async function ThreadPage({ params }: Props) {
         post={thread}
         opening
         isOp
-        actions={isOwner ? <DeleteThreadButton threadId={thread.id} categorySlug={thread.category_slug} /> : undefined}
+        actions={
+          isOwner ? (
+            <DeleteThreadButton threadId={thread.id} categorySlug={thread.category_slug} />
+          ) : isAdmin ? (
+            <AdminDeleteButton type="forum_thread" id={thread.id} redirectTo={`/discuss/${thread.category_slug}`} />
+          ) : undefined
+        }
       />
 
       <ThreadReplies
@@ -70,6 +79,7 @@ export default async function ThreadPage({ params }: Props) {
         threadAuthorId={thread.user_id}
         initialReplies={replies}
         viewerId={viewer?.id ?? null}
+        viewerIsAdmin={isAdmin}
         loginHref={loginHref}
       />
     </div>

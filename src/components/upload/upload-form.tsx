@@ -22,6 +22,7 @@ import type { WeldWithMeta } from "@/lib/types";
 import { weldImageUrl } from "@/lib/welds";
 import { cn } from "@/lib/utils";
 import { Dropzone } from "./dropzone";
+import { BANNED_MESSAGE } from "@/lib/banned";
 
 const TITLE_MAX = 80;
 
@@ -150,6 +151,10 @@ export function UploadForm() {
     setPhase("ready");
     if (res.status === 401) {
       router.push("/login?next=/upload");
+      return;
+    }
+    if (res.status === 403 && res.error === "banned") {
+      setError(BANNED_MESSAGE);
       return;
     }
     if (res.status === 403) {

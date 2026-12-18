@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { classifyAvatar, ModerationError } from "@/lib/moderation";
+import { isUserBanned } from "@/lib/admin";
 import { AVATAR_BUCKET, MAX_AVATAR_UPLOAD_BYTES, type ModerationResult } from "@/lib/types";
 import { AvatarImageError, processAvatarImage } from "./_lib/avatar-image";
 
@@ -32,6 +33,14 @@ export async function POST(request: NextRequest) {
   // 1. Auth
   const user = await currentUser();
   if (!user) return err(401, "Sign in to change your profile photo.");
+
+  // 1b. Banned users can't set a new photo (removing one stays allowed). Fail closed.
+  try {
+    if (await isUserBanned(user.id)) return err(403, "banned");
+  } catch (e) {
+    console.error("[api/profile/avatar] ban check failed", e);
+    return err(503, "Couldn't verify your account right now. Try again.");
+  }
 
   // 2. Size (cheap check before buffering the multipart body)
   const tooLarge = `That image is over ${MAX_AVATAR_UPLOAD_BYTES / 1_000_000} MB.`;

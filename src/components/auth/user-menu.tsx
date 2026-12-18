@@ -23,14 +23,24 @@ async function UserMenuInner() {
   const user = data.user;
   if (!user) return <SignInButton />;
 
-  const { data: profile } = await supabase
-    .from("public_profiles")
-    .select("username, avatar_path")
-    .eq("id", user.id)
-    .maybeSingle<{ username: string; avatar_path: string | null }>();
+  const [{ data: profile }, { data: isAdmin }] = await Promise.all([
+    supabase
+      .from("public_profiles")
+      .select("username, avatar_path")
+      .eq("id", user.id)
+      .maybeSingle<{ username: string; avatar_path: string | null }>(),
+    supabase.rpc("is_admin"),
+  ]);
 
   const username =
     profile?.username ?? (user.user_metadata?.username as string | undefined) ?? user.email?.split("@")[0] ?? "account";
 
-  return <UserMenuDropdown username={username} hasProfile={Boolean(profile)} avatarPath={profile?.avatar_path ?? null} />;
+  return (
+    <UserMenuDropdown
+      username={username}
+      hasProfile={Boolean(profile)}
+      avatarPath={profile?.avatar_path ?? null}
+      isAdmin={isAdmin === true}
+    />
+  );
 }

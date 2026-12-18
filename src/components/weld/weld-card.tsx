@@ -8,6 +8,8 @@ import { CommentSection } from "@/components/comments/comment-section";
 import { formatScore } from "@/components/comments/format";
 import { UsernameLink } from "@/components/weld/username-link";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { useIsAdmin } from "@/components/admin/use-is-admin";
 import { weldImageUrl } from "@/lib/welds";
 import type { WeldWithMeta } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -29,6 +31,8 @@ export type WeldCardProps = {
   priority?: boolean;
   /** Optional: accessible label for the select target (defaults depend on variant). */
   selectLabel?: string;
+  /** detail: called after an admin removes this weld (default: go to /rankings). */
+  onAdminDeleted?: () => void;
 };
 
 function RankBadge({ rank, className }: { rank: number; className?: string }) {
@@ -61,7 +65,9 @@ export function WeldCard({
   className,
   priority,
   selectLabel,
+  onAdminDeleted,
 }: WeldCardProps) {
+  const isAdmin = useIsAdmin();
   const mode = commentsMode ?? (variant === "detail" ? "expanded" : "collapsible");
   const [open, setOpen] = useState(false);
   const [commentCount, setCommentCount] = useState(weld.comment_count);
@@ -195,6 +201,15 @@ export function WeldCard({
               <span className="font-mono tabular-nums">
                 {weld.wins}W – {weld.losses}L
               </span>
+              {isAdmin && (
+                <AdminDeleteButton
+                  type="weld"
+                  id={weld.id}
+                  onDeleted={onAdminDeleted}
+                  redirectTo={onAdminDeleted ? undefined : "/rankings"}
+                  className="-my-1"
+                />
+              )}
             </>
           )}
         </p>

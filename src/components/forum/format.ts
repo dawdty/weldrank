@@ -1,5 +1,7 @@
 /** Shared forum constants + formatting helpers (safe on server and client). */
 
+import { BANNED_MESSAGE } from "@/lib/banned";
+
 export const THREAD_TITLE_MIN = 3;
 export const THREAD_TITLE_MAX = 120;
 export const POST_BODY_MAX = 10_000;
@@ -44,6 +46,7 @@ export function forumErrorMessage(
   kind: "thread" | "reply",
 ) {
   const msg = error?.message ?? "";
+  if (msg === "banned") return BANNED_MESSAGE;
   if (/rate_limited/i.test(msg)) {
     return kind === "thread"
       ? "Slow down — you can start a new thread once a minute."

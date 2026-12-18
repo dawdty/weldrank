@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { classifyWeld, SiglipError } from "@/lib/siglip";
 import { getVoteProgress } from "@/lib/vote-progress";
+import { isUserBanned } from "@/lib/admin";
 import {
   MAX_UPLOAD_BYTES,
   VOTES_REQUIRED_TO_UPLOAD,
@@ -41,6 +42,14 @@ export async function POST(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return err(401, "Sign in to upload a weld.");
+
+  // 1b. Bans (the DB also rejects banned authors on insert). Fail closed.
+  try {
+    if (await isUserBanned(user.id)) return err(403, "banned");
+  } catch (e) {
+    console.error("[api/welds] ban check failed", e);
+    return err(503, "Couldn't verify your account right now. Try again.");
+  }
 
   // 2. Vote gate (account votes + anonymous votes from this IP)
   const voteCount = await getVoteProgress(user.id);

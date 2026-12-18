@@ -5,6 +5,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatLocation } from "@/lib/geo";
 import { accountAgeDays } from "@/lib/welds";
 import type { Profile } from "@/lib/types";
+import { AdminBadge, BannedBadge } from "@/components/admin/admin-badge";
+import { BanControls } from "@/components/admin/ban-controls";
+import { BANNED_MESSAGE } from "@/lib/banned";
 import { AvatarEditor } from "./avatar-editor";
 import { UserAvatar } from "./user-avatar";
 
@@ -16,11 +19,17 @@ export function ProfileHeader({
   weldCount,
   bestScore,
   isSelf,
+  isAdmin = false,
+  canModerate = false,
 }: {
   profile: Profile;
   weldCount: number;
   bestScore: number | null;
   isSelf: boolean;
+  /** This profile belongs to a site admin ("Admin" badge). */
+  isAdmin?: boolean;
+  /** Viewer is an admin and may ban/unban this user. */
+  canModerate?: boolean;
 }) {
   const location = formatLocation(profile);
   const days = accountAgeDays(profile.created_at);
@@ -56,6 +65,8 @@ export function ProfileHeader({
                 @{profile.username}
               </h1>
               {isSelf && <Badge variant="secondary">You</Badge>}
+              {isAdmin && <AdminBadge />}
+              {profile.is_banned && <BannedBadge />}
             </div>
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin aria-hidden className="size-4 text-primary" />
@@ -72,13 +83,22 @@ export function ProfileHeader({
             </p>
           </div>
         </div>
-        {isSelf && (
+        {isSelf && !profile.is_banned && (
           <Link href="/upload" className={buttonVariants({ variant: "outline", size: "sm" })}>
             <Upload />
             Upload a weld
           </Link>
         )}
+        {canModerate && (
+          <BanControls userId={profile.id} username={profile.username} isBanned={profile.is_banned} />
+        )}
       </div>
+
+      {isSelf && profile.is_banned && (
+        <p role="status" className="relative mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {BANNED_MESSAGE}
+        </p>
+      )}
 
       <dl className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(({ label, value, icon: Icon }) => (

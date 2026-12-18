@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Flame, MessageSquare } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getUser } from "@/lib/supabase/server";
+import { getAdminViewer, isAdminUser } from "@/lib/admin";
 import { formatLocation } from "@/lib/geo";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
@@ -30,16 +31,28 @@ export default async function ProfilePage({ params }: Props) {
   const profile = await getProfileByUsername(username);
   if (!profile) notFound();
 
-  const [{ welds, total: weldTotal, bestScore }, { comments, total: commentTotal }, viewer] = await Promise.all([
-    getUserWelds(profile.id),
-    getUserComments(profile.id),
-    getUser(),
-  ]);
+  const [{ welds, total: weldTotal, bestScore }, { comments, total: commentTotal }, viewer, viewerAdmin, profileIsAdmin] =
+    await Promise.all([
+      getUserWelds(profile.id),
+      getUserComments(profile.id),
+      getUser(),
+      getAdminViewer(),
+      isAdminUser(profile.id),
+    ]);
   const isSelf = viewer?.id === profile.id;
+  // Ban controls: admins viewing a non-admin (the DB refuses admin targets anyway).
+  const canModerate = viewerAdmin !== null && !isSelf && !profileIsAdmin;
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8">
-      <ProfileHeader profile={profile} weldCount={weldTotal} bestScore={bestScore} isSelf={isSelf} />
+      <ProfileHeader
+        profile={profile}
+        weldCount={weldTotal}
+        bestScore={bestScore}
+        isSelf={isSelf}
+        isAdmin={profileIsAdmin}
+        canModerate={canModerate}
+      />
 
       <ProfileTabs
         weldCount={weldTotal}

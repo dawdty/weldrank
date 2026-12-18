@@ -11,6 +11,7 @@ export type Profile = {
   location_country: string | null;
   location_updated_at: string | null;
   avatar_path: string | null; // path in the `avatars` bucket
+  is_banned: boolean; // active ban (details are admin-only)
 };
 
 /** Row of the public `weld_feed` view (welds joined with author + top comment). */

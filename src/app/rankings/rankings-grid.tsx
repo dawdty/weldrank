@@ -17,6 +17,7 @@ export type RankedWeld = { weld: WeldWithMeta; rank: number };
  */
 export function RankingsGrid({ items }: { items: RankedWeld[] }) {
   const [active, setActive] = useState<RankedWeld | null>(null);
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
   const pushedUrl = useRef(false);
 
   const openWeld = useCallback((item: RankedWeld) => {
@@ -46,7 +47,7 @@ export function RankingsGrid({ items }: { items: RankedWeld[] }) {
   return (
     <>
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {items.map((item, i) => (
+        {items.filter((item) => !removed.has(item.weld.id)).map((item, i) => (
           <li key={item.weld.id}>
             <WeldCard
               weld={item.weld}
@@ -90,6 +91,11 @@ export function RankingsGrid({ items }: { items: RankedWeld[] }) {
                 variant="detail"
                 commentsMode="expanded"
                 priority
+                onAdminDeleted={() => {
+                  const id = active.weld.id;
+                  setRemoved((prev) => new Set(prev).add(id));
+                  close();
+                }}
               />
             </>
           )}

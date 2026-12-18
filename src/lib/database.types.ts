@@ -10,7 +10,61 @@ export type Database = {
   }
   "public": {
           Tables: {
-            "comment_votes": {
+            "admin_actions": {
+                  Row: {
+                    "action": string,"admin_id": string,"created_at": string,"details": NonNullable<Json>,"id": number,"reason": string | null,"target_id": string,"target_type": string,"target_user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"admin_id": string,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"target_id": string,"target_type": string,"target_user_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"admin_id"?: string,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"target_id"?: string,"target_type"?: string,"target_user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"admins": {
+                  Row: {
+                    "granted_at": string,"note": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "granted_at"?: string,"note"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "granted_at"?: string,"note"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"banned_ip_hashes": {
+                  Row: {
+                    "created_at": string,"ip_hash": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ip_hash": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ip_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "banned_ip_hashes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "banned_ip_hashes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"comment_votes": {
                   Row: {
                     "comment_id": string,"created_at": string,"user_id": string,"value": number
                   }
@@ -192,14 +246,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"avatar_updated_at": string | null,"created_at": string,"id": string,"location_city": string | null,"location_country": string | null,"location_ip_hash": string | null,"location_lat": number | null,"location_lon": number | null,"location_region": string | null,"location_updated_at": string | null,"username": string,"vote_count": number
+                    "avatar_path": string | null,"avatar_updated_at": string | null,"ban_reason": string | null,"banned_at": string | null,"banned_by": string | null,"banned_until": string | null,"created_at": string,"id": string,"location_city": string | null,"location_country": string | null,"location_ip_hash": string | null,"location_lat": number | null,"location_lon": number | null,"location_region": string | null,"location_updated_at": string | null,"username": string,"vote_count": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"avatar_updated_at"?: string | null,"created_at"?: string,"id": string,"location_city"?: string | null,"location_country"?: string | null,"location_ip_hash"?: string | null,"location_lat"?: number | null,"location_lon"?: number | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username": string,"vote_count"?: number
+                    "avatar_path"?: string | null,"avatar_updated_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"banned_until"?: string | null,"created_at"?: string,"id": string,"location_city"?: string | null,"location_country"?: string | null,"location_ip_hash"?: string | null,"location_lat"?: number | null,"location_lon"?: number | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username": string,"vote_count"?: number
                   }
                   Update: {
-                    "avatar_path"?: string | null,"avatar_updated_at"?: string | null,"created_at"?: string,"id"?: string,"location_city"?: string | null,"location_country"?: string | null,"location_ip_hash"?: string | null,"location_lat"?: number | null,"location_lon"?: number | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username"?: string,"vote_count"?: number
+                    "avatar_path"?: string | null,"avatar_updated_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"banned_until"?: string | null,"created_at"?: string,"id"?: string,"location_city"?: string | null,"location_country"?: string | null,"location_ip_hash"?: string | null,"location_lat"?: number | null,"location_lon"?: number | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username"?: string,"vote_count"?: number
                   }
                   Relationships: [
                     
@@ -403,14 +457,14 @@ isOneToOne: false
                   ]
                 },"public_profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"id": string,"location_city": string | null,"location_country": string | null,"location_region": string | null,"location_updated_at": string | null,"username": string,"vote_count": number
+                    "avatar_path": string | null,"created_at": string,"id": string,"is_banned": boolean | null,"location_city": string | null,"location_country": string | null,"location_region": string | null,"location_updated_at": string | null,"username": string,"vote_count": number
                   }
                   ComputedFields: never
                   Insert: {
-                           "avatar_path"?: string | null,"created_at"?: string | null,"id"?: string | null,"location_city"?: string | null,"location_country"?: string | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username"?: string | null,"vote_count"?: number | null
+                           "avatar_path"?: string | null,"created_at"?: string | null,"id"?: string | null,"is_banned"?: never,"location_city"?: string | null,"location_country"?: string | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username"?: string | null,"vote_count"?: number | null
                          }
                         Update: {
-                           "avatar_path"?: string | null,"created_at"?: string | null,"id"?: string | null,"location_city"?: string | null,"location_country"?: string | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username"?: string | null,"vote_count"?: number | null
+                           "avatar_path"?: string | null,"created_at"?: string | null,"id"?: string | null,"is_banned"?: never,"location_city"?: string | null,"location_country"?: string | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username"?: string | null,"vote_count"?: number | null
                          }
                         Relationships: [
                     
@@ -438,7 +492,36 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "cast_vote":
+            "admin_ban_user":
+{ Args: { "p_reason"?: string,"p_until"?: string,"p_user": string }; Returns: Json
+                           },
+"admin_clean_reason":
+{ Args: { "p": string }; Returns: string
+                           },
+"admin_delete_comment":
+{ Args: { "p_comment": string,"p_reason"?: string }; Returns: undefined
+                           },
+"admin_delete_forum_post":
+{ Args: { "p_post": string,"p_reason"?: string }; Returns: undefined
+                           },
+"admin_delete_forum_thread":
+{ Args: { "p_reason"?: string,"p_thread": string }; Returns: undefined
+                           },
+"admin_delete_weld":
+{ Args: { "p_reason"?: string,"p_weld": string }; Returns: string
+                           },
+"admin_guard":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"admin_list_bans":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "ban_reason": string,"banned_at": string,"banned_by": string,"banned_by_username": string,"banned_until": string,"user_id": string,"username": string
+            }[]
+                           },
+"admin_unban_user":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"cast_vote":
 { Args: { "p_ip_hash": string,"p_loser": string,"p_voter"?: string,"p_winner": string }; Returns: {
               "loser_score": number,"vote_count": number,"winner_score": number
             }[]
@@ -506,6 +589,12 @@ isOneToOne: false
       } },
 "get_vote_progress":
 { Args: { "p_ip_hash": string,"p_voter"?: string }; Returns: number
+                           },
+"is_admin":
+{ Args: { "p_uid"?: string }; Returns: boolean
+                           },
+"is_banned":
+{ Args: { "p_uid"?: string }; Returns: boolean
                            },
 "set_profile_location":
 { Args: { "p_city": string,"p_country": string,"p_ip_hash": string,"p_lat": number,"p_lon": number,"p_region": string,"p_user": string }; Returns: undefined

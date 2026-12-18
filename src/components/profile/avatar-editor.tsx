@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { AVATAR_SIZE } from "@/lib/types";
+import { BANNED_MESSAGE } from "@/lib/banned";
 
 /** On-screen crop viewport, CSS px (square). */
 const VIEWPORT = 256;
@@ -41,6 +42,8 @@ function errorMessage(status: number, fallback?: string) {
   switch (status) {
     case 401:
       return "Your session expired. Sign in again to change your photo.";
+    case 403:
+      return fallback === "banned" ? BANNED_MESSAGE : (fallback ?? "You can't change your photo right now.");
     case 422:
       return "That photo didn't pass our content check (no nudity, sexual content or gore). Pick a different photo.";
     case 429:
