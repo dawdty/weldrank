@@ -1,0 +1,15 @@
+-- Welderrank seed (runs on `supabase db reset` against a LOCAL stack only).
+--
+-- Intentionally empty. Profiles are created by the `on_auth_user_created` trigger,
+-- and welds must reference a real storage object plus pass SigLIP, so hand-written
+-- SQL rows would just be broken demo data. To get data locally:
+--
+--   1. `supabase start` and `pnpm dev`, then sign up 2+ users at /signup
+--      (confirmation emails land in the local inbox at http://127.0.0.1:54324).
+--   2. Upload welds at /upload. Uploading needs 10 votes, but the arena needs >= 2 welds,
+--      so on an empty DB use the bootstrap below for the first uploader.
+--
+-- Bootstrap helper for an empty DB, run manually in Studio (http://127.0.0.1:54323)
+-- after signing up, to let a user upload without 10 prior votes:
+--
+--   update public.profiles set vote_count = 10 where username = 'your_username';

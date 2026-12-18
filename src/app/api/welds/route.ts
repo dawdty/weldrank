@@ -1,0 +1,180 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { classifyWeld, SiglipError } from "@/lib/siglip";
+import { getVoteProgress } from "@/lib/vote-progress";
+import {
+  MAX_UPLOAD_BYTES,
+  VOTES_REQUIRED_TO_UPLOAD,
+  WELD_BUCKET,
+  type SiglipResult,
+  type WeldWithMeta,
+} from "@/lib/types";
+import { reencodeWeldImage, ReencodeError } from "@/app/upload/_lib/reencode";
+
+export const maxDuration = 60;
+
+/** Minimum gap between two uploads from the same user. */
+const UPLOAD_COOLDOWN_MS = 30_000;
+/** Multipart framing + title on top of the file itself. */
+const MULTIPART_SLACK_BYTES = 64 * 1024;
+
+const titleSchema = z
+  .string({ error: "Give your weld a title." })
+  .trim()
+  .min(1, "Give your weld a title.")
+  .max(80, "Titles can be at most 80 characters.");
+
+function err(status: number, error: string, extra?: Record<string, unknown>) {
+  return NextResponse.json({ error, ...extra }, { status });
+}
+
+export async function POST(request: NextRequest) {
+  // 1. Auth
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return err(401, "Sign in to upload a weld.");
+
+  // 2. Vote gate (account votes + anonymous votes from this IP)
+  const voteCount = await getVoteProgress(user.id);
+  if (voteCount < VOTES_REQUIRED_TO_UPLOAD) {
+    return err(403, `Vote on at least ${VOTES_REQUIRED_TO_UPLOAD} matchups before uploading (${voteCount}/${VOTES_REQUIRED_TO_UPLOAD}).`, {
+      vote_count: voteCount,
+      required: VOTES_REQUIRED_TO_UPLOAD,
+    });
+  }
+
+  // 3. Body size (cheap check before buffering the multipart body)
+  const declared = Number(request.headers.get("content-length") ?? 0);
+  if (declared > MAX_UPLOAD_BYTES + MULTIPART_SLACK_BYTES) {
+    return err(413, "That image is over 1 MB. It should have been compressed in your browser, so try again.");
+  }
+
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return err(400, "Expected a multipart form with a file and a title.");
+  }
+
+  const title = titleSchema.safeParse(form.get("title") ?? "");
+  if (!title.success) return err(400, title.error.issues[0]?.message ?? "Invalid title.");
+
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return err(400, "Attach an image.");
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return err(413, "That image is over 1 MB. It should have been compressed in your browser, so try again.");
+  }
+
+  const admin = createAdminClient();
+
+  // 4. Rate limit: one upload per 30 s per user
+  const since = new Date(Date.now() - UPLOAD_COOLDOWN_MS).toISOString();
+  const { count: recent, error: recentError } = await admin
+    .from("welds")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .gte("created_at", since);
+  if (recentError) return err(500, "Couldn't check your recent uploads. Try again.");
+  if ((recent ?? 0) > 0) {
+    return NextResponse.json(
+      { error: "You just uploaded a weld. Wait 30 seconds before the next one." },
+      { status: 429, headers: { "Retry-After": String(UPLOAD_COOLDOWN_MS / 1000) } },
+    );
+  }
+
+  // 5. Re-encode server-side. Never store or classify the client's bytes as-is.
+  let image;
+  try {
+    image = await reencodeWeldImage(Buffer.from(await file.arrayBuffer()), MAX_UPLOAD_BYTES);
+  } catch (e) {
+    if (e instanceof ReencodeError) return err(e.kind === "too_large" ? 413 : 400, e.message);
+    console.error("[api/welds] re-encode failed", e);
+    return err(400, "We couldn't process that image.");
+  }
+
+  // 6. SigLIP verdict. No verdict means no upload.
+  let verdict: SiglipResult;
+  try {
+    verdict = await classifyWeld(image.buffer);
+  } catch (e) {
+    if (e instanceof SiglipError && e.kind === "rejected_input") {
+      return err(400, "The weld checker couldn't read that image. Try a different photo.");
+    }
+    console.error("[api/welds] SigLIP unavailable", e);
+    return err(503, "The weld checker is offline right now, so we can't verify uploads. Try again in a few minutes.");
+  }
+
+  if (!verdict.is_weld) {
+    return err(
+      422,
+      "This doesn't look like a weld to our checker. Upload a clear, close photo of a weld bead or joint.",
+      { weld_confidence: verdict.weld_confidence },
+    );
+  }
+
+  // 7. Store + insert (service role: users have no insert policy on welds)
+  const weldId = crypto.randomUUID();
+  const imagePath = `${user.id}/${weldId}.webp`;
+
+  const { error: uploadError } = await admin.storage.from(WELD_BUCKET).upload(imagePath, image.buffer, {
+    contentType: "image/webp",
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (uploadError) {
+    console.error("[api/welds] storage upload failed", uploadError);
+    return err(500, "Couldn't save your image. Try again.");
+  }
+
+  const { error: insertError } = await admin.from("welds").insert({
+    id: weldId,
+    user_id: user.id,
+    title: title.data,
+    image_path: imagePath,
+    width: image.width,
+    height: image.height,
+    bytes: image.bytes,
+    tags: verdict.tags.map((t) => t.label),
+    weld_confidence: verdict.weld_confidence,
+  });
+  if (insertError) {
+    console.error("[api/welds] insert failed", insertError);
+    await admin.storage.from(WELD_BUCKET).remove([imagePath]);
+    return err(500, "Couldn't save your weld. Try again.");
+  }
+
+  // 8. Read back the public representation
+  const { data: weld } = await admin.from("weld_feed").select("*").eq("id", weldId).maybeSingle<WeldWithMeta>();
+  if (weld) return NextResponse.json({ weld }, { status: 201 });
+
+  // Insert succeeded but the view read failed: build the row ourselves.
+  const { data: author } = await admin
+    .from("public_profiles")
+    .select("username")
+    .eq("id", user.id)
+    .maybeSingle<{ username: string }>();
+  const fallback: WeldWithMeta = {
+    id: weldId,
+    user_id: user.id,
+    username: author?.username ?? "",
+    title: title.data,
+    image_path: imagePath,
+    width: image.width,
+    height: image.height,
+    score: 1000,
+    wins: 0,
+    losses: 0,
+    tags: verdict.tags.map((t) => t.label),
+    weld_confidence: verdict.weld_confidence,
+    created_at: new Date().toISOString(),
+    comment_count: 0,
+    top_comment_body: null,
+    top_comment_score: null,
+    top_comment_username: null,
+  };
+  return NextResponse.json({ weld: fallback }, { status: 201 });
+}

@@ -1,0 +1,57 @@
+import "server-only";
+import { cache } from "react";
+import { createClient } from "@/lib/supabase/server";
+import { USERNAME_RE } from "@/components/auth/validation";
+import type { CommentWithMeta, Profile, WeldWithMeta } from "@/lib/types";
+
+export const WELDS_LIMIT = 60;
+export const COMMENTS_LIMIT = 50;
+
+/** Profile by username (case-insensitive; citext). Deduped across metadata + page. */
+export const getProfileByUsername = cache(async (raw: string): Promise<Profile | null> => {
+  let username: string;
+  try {
+    username = decodeURIComponent(raw).trim().replace(/^@/, "").toLowerCase();
+  } catch {
+    return null;
+  }
+  if (!USERNAME_RE.test(username)) return null;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("public_profiles")
+    .select("id, username, created_at, vote_count, location_city, location_region, location_country, location_updated_at")
+    .eq("username", username)
+    .maybeSingle<Profile>();
+  if (error) throw new Error(`Failed to load profile: ${error.message}`);
+  return data;
+});
+
+export async function getUserWelds(userId: string) {
+  const supabase = await createClient();
+  const { data, count, error } = await supabase
+    .from("weld_feed")
+    .select("*", { count: "exact" })
+    .eq("user_id", userId)
+    .order("score", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(WELDS_LIMIT)
+    .returns<WeldWithMeta[]>();
+  if (error) throw new Error(`Failed to load welds: ${error.message}`);
+  const welds = data ?? [];
+  return { welds, total: count ?? welds.length, bestScore: welds[0]?.score ?? null };
+}
+
+export async function getUserComments(userId: string) {
+  const supabase = await createClient();
+  const { data, count, error } = await supabase
+    .from("comment_feed")
+    .select("*", { count: "exact" })
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(COMMENTS_LIMIT)
+    .returns<CommentWithMeta[]>();
+  if (error) throw new Error(`Failed to load comments: ${error.message}`);
+  const comments = data ?? [];
+  return { comments, total: count ?? comments.length };
+}

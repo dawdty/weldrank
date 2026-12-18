@@ -1,5 +1,36 @@
-// STUB — owned by the auth/profile agent. Async server component: shows
-// "Sign in" when signed out, otherwise username + menu (Profile, Sign out).
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { createClient } from "@/lib/supabase/server";
+import { SignInButton } from "./sign-in-button";
+import { UserMenuDropdown } from "./user-menu-dropdown";
+
+/**
+ * Header account control. Signed out → "Sign in"; signed in → @username with a
+ * dropdown (Profile, Upload, Sign out). Reads the session, so it streams in
+ * behind its own Suspense boundary (required with Cache Components).
+ */
 export async function UserMenu() {
-  return null;
+  return (
+    <Suspense fallback={<Skeleton className="h-8 w-24 rounded-lg" aria-label="Loading account" />}>
+      <UserMenuInner />
+    </Suspense>
+  );
+}
+
+async function UserMenuInner() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  const user = data.user;
+  if (!user) return <SignInButton />;
+
+  const { data: profile } = await supabase
+    .from("public_profiles")
+    .select("username")
+    .eq("id", user.id)
+    .maybeSingle<{ username: string }>();
+
+  const username =
+    profile?.username ?? (user.user_metadata?.username as string | undefined) ?? user.email?.split("@")[0] ?? "account";
+
+  return <UserMenuDropdown username={username} hasProfile={Boolean(profile)} />;
 }

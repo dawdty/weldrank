@@ -1,0 +1,68 @@
+# Supabase CLI config (local stack + `supabase link`/`db push`).
+# Trimmed from `supabase init` (CLI v3.1); anything omitted uses CLI defaults.
+project_id = "welderrank"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+# Captures auth emails locally (confirmation links) at http://127.0.0.1:54324
+[local_smtp]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "1MiB"
+
+# The `welds` bucket is created by the init migration (not here) so local and
+# hosted projects share one definition.
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://127.0.0.1:3000/auth/callback"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 8
+
+[auth.email]
+enabled = true
+double_confirm_changes = true
+# On in production; locally the link lands in the local_smtp inbox above.
+enable_confirmations = true
+secure_password_change = false
+max_frequency = "1s"
+otp_length = 6
+otp_expiry = 3600
+
+[auth.sms]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
