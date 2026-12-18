@@ -48,3 +48,22 @@ jobs:
         run: |
           sed '/download_model.py/,$d' siglip-service/Dockerfile > /tmp/Dockerfile.deps
           docker build -f /tmp/Dockerfile.deps siglip-service
+
+  deploy-config:
+    # Validate the droplet compose file (weld + moderation services) and the Caddyfile routes.
+    runs-on: ubuntu-latest
+    needs: test
+    defaults:
+      run:
+        working-directory: siglip-service
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose config
+        run: |
+          printf 'SIGLIP_API_KEY=ci-dummy-0123456789abcdef\n' > .env
+          printf 'MODERATION_API_KEY=ci-dummy-0123456789abcdef\n' > .env.moderation
+          docker compose -f deploy/docker-compose.yml config -q
+      - name: caddy validate
+        run: |
+          docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile

@@ -130,6 +130,6 @@ TAG_GROUPS: dict[str, dict[str, list[str]]] = {
 }
 
 
-def expand(phrases: list[str]) -> list[str]:
+def expand(phrases: list[str], templates: tuple[str, ...] = TEMPLATES) -> list[str]:
     """Apply every template to every phrase. SigLIP was trained on lowercase text."""
-    return [t.format(p).lower() for p in phrases for t in TEMPLATES]
+    return [t.format(p).lower() for p in phrases for t in templates]

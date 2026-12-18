@@ -1,20 +1,56 @@
-# Droplet deployment: SigLIP service behind Caddy (automatic HTTPS).
+# Droplet deployment: weld classifier + avatar moderation behind Caddy (automatic HTTPS).
 # Usage (on the droplet, from siglip-service/): see deploy/droplet.md
+#
+# Memory budget for a 4 GB droplet + 2 GB swap (measured, siglip2-base fp32, 2 threads):
+#   per process: ~0.95 GB anonymous memory at peak (load + prompt encoding), ~1.6-1.7 GB
+#   RSS incl. the mmapped 1.5 GB checkpoint. The mmapped pages are clean, file-backed and
+#   shared between the two containers (same image layer), so the kernel can drop/share them.
+#   siglip 2g + moderation 2g + caddy 256m = 4.25 GB of hard limits against 4 GB RAM +
+#   2 GB swap; each model container may use up to 512 MB of swap at its load peak.
+#   moderation only starts once siglip is healthy, so the two load peaks never overlap.
+x-model: &model
+  build:
+    context: ..
+  # Both services use the same image; the second build is a full cache hit.
+  image: weldrank-siglip:latest
+  restart: unless-stopped
+  expose:
+    - "8080"
+  mem_limit: 2g
+  memswap_limit: 2560m
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=4)"]
+    interval: 30s
+    timeout: 5s
+    start_period: 120s
+    start_interval: 5s
+    retries: 3
+
 services:
   siglip:
-    build:
-      context: ..
-    image: weldrank-siglip:latest
-    restart: unless-stopped
+    <<: *model
+    container_name: weldrank-siglip
     env_file: ../.env  # SIGLIP_API_KEY=..., optional SIGLIP_* tuning
     environment:
+      SERVICE_MODE: weld
       SIGLIP_THREADS: "2"
-    expose:
-      - "8080"
-    mem_limit: 3g
+
+  moderation:
+    <<: *model
+    container_name: weldrank-moderation
+    env_file: ../.env.moderation  # MODERATION_API_KEY=..., optional MODERATION_* tuning
+    environment:
+      SERVICE_MODE: moderation
+      SIGLIP_THREADS: "2"
+    depends_on:
+      siglip:
+        condition: service_healthy
+
   caddy:
     image: caddy:2
+    container_name: weldrank-caddy
     restart: unless-stopped
+    mem_limit: 256m
     ports:
       - "80:80"
       - "443:443"
@@ -25,6 +61,8 @@ services:
       - caddy_config:/config
     depends_on:
       - siglip
+      - moderation
+
 volumes:
   caddy_data:
   caddy_config:

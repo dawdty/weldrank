@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1.7
-# Weldrank SigLIP 2 classifier (CPU). Model weights are baked into the image.
+# Weldrank SigLIP 2 service (CPU): weld classifier, or avatar moderation with
+# SERVICE_MODE=moderation. Model weights are baked into the image.
 FROM python:3.11-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

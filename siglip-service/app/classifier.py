@@ -12,7 +12,9 @@ import numpy as np
 from PIL import Image
 
 from .config import Settings
-from .prompts import expand
+from .moderation import build_moderation_layout, moderation_result
+from .moderation_prompts import TEMPLATES as MODERATION_TEMPLATES
+from .prompts import TEMPLATES, expand
 from .scoring import Layout, build_layout, build_result
 
 log = logging.getLogger("siglip")
@@ -27,19 +29,37 @@ class Classifier(Protocol):
     def classify(self, image: Image.Image) -> dict: ...
 
 
+class Moderator(Protocol):
+    model_name: str
+
+    def moderate(self, image: Image.Image) -> dict: ...
+
+
 def _pooled(out):
     """transformers v5 returns BaseModelOutputWithPooling from get_*_features; v4 a tensor."""
     return out if hasattr(out, "dim") else out.pooler_output
 
 
-class SiglipClassifier:
+class SiglipBackbone:
+    """Loads SigLIP once, encodes the concept prompts of `layout`, drops the text
+    tower and serves `logits(image)`. Subclasses only choose the prompt set and
+    the decision rule, so each process holds exactly one model."""
+
+    templates: tuple[str, ...] = TEMPLATES
+
+    def _build_layout(self) -> Layout:
+        raise NotImplementedError
+
+    def _warm_up(self) -> None:
+        self.logits(Image.new("RGB", (224, 224), (128, 128, 128)))
+
     def __init__(self, settings: Settings):
         import torch
         from transformers import AutoModel, AutoProcessor
 
         self.settings = settings
         self.model_name = settings.model_name
-        self.layout: Layout = build_layout()
+        self.layout: Layout = self._build_layout()
         self._torch = torch
 
         if settings.threads > 0:
@@ -71,14 +91,14 @@ class SiglipClassifier:
             self.logit_bias,
             torch.get_num_threads(),
         )
-        self.classify(Image.new("RGB", (224, 224), (128, 128, 128)))  # warm-up
+        self._warm_up()
 
     def _encode_concepts(self, model) -> np.ndarray:
         torch = self._torch
         prompts: list[str] = []
         owner: list[int] = []
         for ci, phrases in enumerate(self.layout.concepts):
-            for p in expand(phrases):
+            for p in expand(phrases, self.templates):
                 prompts.append(p)
                 owner.append(ci)
         feats = []
@@ -108,7 +128,29 @@ class SiglipClassifier:
             f = torch.nn.functional.normalize(f.float(), dim=-1).numpy()[0]
         return self.text_matrix @ f * self.logit_scale + self.logit_bias
 
+
+
+class SiglipClassifier(SiglipBackbone):
+    """Weld mode: POST /classify."""
+
+    def _build_layout(self) -> Layout:
+        return build_layout()
+
     def classify(self, image: Image.Image) -> dict:
         result, debug = build_result(self.logits(image), self.layout, self.settings)
         log.debug("decision %s %s", result, debug)
+        return {**result, "model": self.model_name}
+
+
+class SiglipModerator(SiglipBackbone):
+    """Moderation mode: POST /moderate."""
+
+    templates = MODERATION_TEMPLATES
+
+    def _build_layout(self) -> Layout:
+        return build_moderation_layout()
+
+    def moderate(self, image: Image.Image) -> dict:
+        result, debug = moderation_result(self.logits(image), self.layout, self.settings)
+        log.debug("moderation %s %s", result, debug)
         return {**result, "model": self.model_name}

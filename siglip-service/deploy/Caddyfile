@@ -2,7 +2,21 @@
 siglip.example.com {
 	encode gzip
 	request_body {
-		max_size 2MB
+		# moderation accepts 2 MB files (+ multipart overhead); /classify enforces its own 1 MB
+		max_size 3MB
 	}
-	reverse_proxy siglip:8080
+
+	# Avatar moderation (SERVICE_MODE=moderation container)
+	handle /moderate {
+		reverse_proxy moderation:8080
+	}
+	handle /moderation/healthz {
+		rewrite * /healthz
+		reverse_proxy moderation:8080
+	}
+
+	# Everything else: weld classifier, unchanged (/classify, /healthz)
+	handle {
+		reverse_proxy siglip:8080
+	}
 }

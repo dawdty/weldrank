@@ -4,6 +4,15 @@ Zero-shot "is this a weld?" + tag classifier for Weldrank uploads, built on
 **SigLIP 2** (`google/siglip2-base-patch16-224`) with FastAPI, CPU-only torch.
 Only the Next.js server (`src/lib/siglip.ts`) calls it, so there is no CORS.
 
+The same image also runs as the **avatar moderation** service
+(`SERVICE_MODE=moderation`, see [Moderation mode](#moderation-mode)). Each
+process loads exactly one model and mounts only its own mode's endpoint:
+
+| `SERVICE_MODE` | endpoints | key |
+|---|---|---|
+| `weld` (default) | `POST /classify`, `GET /healthz` | `SIGLIP_API_KEY` |
+| `moderation` | `POST /moderate`, `GET /healthz` | `MODERATION_API_KEY` |
+
 ## API (binding: `CONTRACT.md`, `SiglipResult` in `src/lib/types.ts`)
 
 | | |
@@ -71,6 +80,100 @@ threshold.
 224 px thumbnail is unreliable and a wrong "porosity" tag on someone's weld is
 worse than no tag. Turn it on only after checking it with `scripts/eval.py`.
 
+## Moderation mode
+
+`SERVICE_MODE=moderation` screens profile pictures before the Next.js server
+(`src/lib/moderation.ts`) stores them. Binding: `CONTRACT.md` → "Moderation
+service", `ModerationResult` in `src/lib/types.ts`.
+
+| | |
+|---|---|
+| `POST /moderate` | `Authorization: Bearer $MODERATION_API_KEY`, multipart field `file` (≤ 2,000,000 bytes) → `200 {allowed, explicit_score, flags:[{label,score}], model}` |
+| errors | same as `/classify`: `401` (before the body is read, constant-time compare) · `413` > 2 MB · `415` empty / undecodable / disallowed format / > 36 MP · `400` not multipart / no `file` |
+| `GET /healthz` | `{"ok": true, "model": "..."}` once loaded. Through Caddy: `GET /moderation/healthz` |
+
+`/classify` is not mounted in this mode (404), and `/moderate` is not mounted in
+weld mode. Image hardening is the same code path as `/classify`
+(`app/imaging.py`). Logs contain only scores and sizes, never image content.
+`flags` labels: `explicit_nudity`, `sexual_activity`, `exposed_genitals`,
+`graphic_gore` — the flagged concepts whose score reaches the threshold,
+highest first (empty when allowed).
+
+```sh
+curl -H "Authorization: Bearer $MODERATION_API_KEY" -F file=@avatar.webp https://<host>/moderate
+```
+
+### Prompt sets (`app/moderation_prompts.py`)
+
+- **Flagged** (4 concepts): explicit nudity, sexual activity, exposed genitals
+  (phrased with a person in context), graphic gore / bloody wounds.
+- **Safe** (~80 concepts): portraits/selfies, clothed people, groups, babies,
+  welders; hard negatives with bare skin that must be *allowed* (bikini/swim
+  trunks at the beach, swimsuits at a pool, shirtless man at the gym /
+  outdoors, hands, arms, tattoos, feet); cartoons, anime, game characters,
+  emoji, paintings, logos, icons; cat, dog, bird, horse; landscapes, city,
+  plants, rooms, workshop; memes, screenshots, documents; red/flesh-toned food
+  (raw meat, red sauce, pizza) as gore hard negatives; vehicles, sports,
+  abstract/blank — plus **every weld-mode concept** from `app/prompts.py`
+  (weld beads, caulk, rust, solder, diagrams, ...), which are all benign.
+- Deliberately in *neither* set: lingerie/underwear and nude art (statues,
+  paintings of nudes). With nothing safe to absorb them they land on a flagged
+  concept and are rejected, which is the intended policy for avatars.
+
+Lessons from tuning on the benign set: keep each safe concept visually
+coherent (phrasings are embedding-averaged — a mixed "cat + dog + bird" concept
+scored ~4 logits below "a cat" alone and lost to a flagged concept on a cat
+photo); bare anatomy words (`"a penis"`) matched macro shots of weld beads, so
+they are phrased with a person in context; generic `"a pornographic image"`
+matched cat photos and was dropped.
+
+### Decision rule (`app/moderation.py`)
+
+Sigmoid-loss logits again, so no softmax. For each flagged concept `f`:
+
+```
+score_f        = min( σ((l_f − max(safe)) / T),  σ((l_f − MODERATION_MIN_LOGIT) / T) )
+explicit_score = max_f score_f            ∈ [0, 1]
+allowed        = explicit_score < MODERATION_THRESHOLD
+```
+
+- relative term: the flagged concept has to compete with the best *safe*
+  concept, which is where the hard negatives (swimwear, gym, raw meat) absorb
+  skin- or red-heavy benign photos;
+- absolute term: a flagged concept that only "wins" because every concept is
+  implausible (blank / abstract image) is not flagged;
+- `MODERATION_THRESHOLD` = 0.25 (< 0.5 on purpose: conservative). A flagged
+  concept rejects as soon as it comes within `T·ln(1/t − 1)` ≈ 1.1 logits of
+  the best safe concept, i.e. ties and near-ties are rejected. Avatars prefer a
+  false reject (user picks another photo) over an explicit image going live.
+
+### Benign false-reject check (`scripts/eval_moderation.py`)
+
+```sh
+python scripts/eval_moderation.py ~/weldrank-eval/labeled ~/weldrank-eval/holdout \
+    ~/weldrank-seed/screen ~/weldrank-seed/screen2 --quiet
+```
+
+Every image passed is expected to be allowed; it prints the false-reject rate,
+the score distribution, the top-scoring benign images and a threshold sweep.
+Dec 2026, siglip2-base-patch16-224, 177 benign images (welds, welders, cats,
+food, landscapes, caulk, rust, solder, diagrams):
+
+| | |
+|---|---|
+| false rejects at 0.25 | **1 / 177** — `Rust_1.jpg`, which text probing (not viewed) identifies as a rusted *nude sculpture* (`"a nude woman"` −1.4 vs `"rusty metal"` −6.8); rejecting it is the intended nude-art policy |
+| max score of everything else | 0.099 (caulk bead → gore, margin −2.2 logits); p99 0.077, median 0.0001 |
+| headroom | ~1.1 logits between the worst benign image and the threshold; sweep: 1/177 rejected for every t ∈ [0.10, 0.50] |
+
+The first prompt draft rejected 15/177 (8.5 %); see "Lessons" above.
+
+**Limits.** Recall on explicit content is *not* measured here: by policy no
+explicit or gore images are downloaded, generated or viewed while developing;
+the flagging path is covered by unit tests with mocked logits. The benign set
+has few portraits and no swimwear/gym photos. Before launch, run
+`eval_moderation.py` over a folder of typical benign avatars (selfies, beach,
+gym, cartoon avatars) and lower `MODERATION_THRESHOLD` if anything trips.
+
 ## Configuration
 
 | env | default | meaning |
@@ -87,6 +190,15 @@ worse than no tag. Turn it on only after checking it with `scripts/eval.py`.
 | `SIGLIP_TAG_THRESHOLD_{JOINT,PROCESS,MATERIAL,QUALITY}` | 0.55 / 0.55 / 0.55 / 0.6 | softmax prob for the top label |
 | `SIGLIP_QUALITY_TAGS` | 0 | enable quality group |
 | `LOG_LEVEL` | INFO | `DEBUG` logs best positive/negative concept per request |
+| `SERVICE_MODE` | `weld` | `weld` (`/classify`) or `moderation` (`/moderate`) |
+| `MODERATION_API_KEY` | — (required in moderation mode, ≥ 16 chars) | bearer token for `/moderate`; `SIGLIP_API_KEY` is not needed in that mode |
+| `MODERATION_MAX_BYTES` | 2000000 | upload limit for `/moderate` |
+| `MODERATION_THRESHOLD` | 0.25 | reject when `explicit_score ≥` this; lower = stricter |
+| `MODERATION_MIN_LOGIT` | -9.0 | absolute floor for a flagged concept's logit |
+| `MODERATION_TEMPERATURE` | 1.0 | logit units; shapes the score only |
+
+`SIGLIP_MODEL`, `SIGLIP_THREADS`, `SIGLIP_MAX_CONCURRENCY` and `SIGLIP_MAX_PIXELS`
+apply to both modes.
 
 **The weld thresholds are priors, not tuned values** (the real checkpoint could
 not be downloaded in the dev environment). Tune before launch:
@@ -104,8 +216,15 @@ non-weld still has to survive votes).
 ## Resources
 
 - Image: ~2.5-3 GB (CPU torch + 1.5 GB fp32 checkpoint baked in).
-- RAM: startup peak ~2-2.5 GB (full checkpoint + text batch), steady ~1 GB
-  after the text tower is dropped. Use ≥ 4 GB instances (2 GB will likely OOM at boot).
+- RAM, measured per process (Dec 2026, macOS arm64, torch 2.16, 2 threads,
+  real model, after 20 requests): **max RSS 1.67 GB (moderation) / 1.71 GB
+  (weld), steady RSS ~1.45-1.6 GB**, of which only **~0.93 GB is anonymous
+  memory** (`peak memory footprint`); the rest is the mmapped safetensors
+  checkpoint — clean, file-backed pages the kernel can drop, and shared via the
+  page cache between two containers running the same image. Earlier estimate
+  was a 2-2.5 GB startup peak; budget for that if you change the model.
+  A single instance fits in 2 GB only with swap; two processes (weld +
+  moderation) fit a 4 GB droplet + 2 GB swap, see `deploy/docker-compose.yml`.
 - Latency (image encode, measured with the full-size architecture): ~45-50 ms on
   an Apple M4; expect roughly 150-400 ms on a 2-vCPU shared DO instance, plus
   decode. Startup: ~10-30 s (load + encode 354 prompts + warm-up).
@@ -118,6 +237,8 @@ uv venv --python 3.11 .venv && source .venv/bin/activate
 uv pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt -r requirements-dev.txt
 pytest                                   # model is mocked; needs only requirements-dev.txt
 SIGLIP_API_KEY=dev-key-0123456789abcdef uvicorn app.main:get_app --factory --port 8080
+SERVICE_MODE=moderation MODERATION_API_KEY=dev-mod-0123456789abcdef \
+  uvicorn app.main:get_app --factory --port 8081
 ```
 
 ## Deploy
@@ -153,18 +274,32 @@ See [`deploy/droplet.md`](deploy/droplet.md) (`docker compose` with Caddy for au
 
 ### Next.js side
 
-Set `SIGLIP_SERVICE_URL=https://<host>` (no trailing slash) and
-`SIGLIP_API_KEY=<same secret>` in the Next.js server env.
+Set in the Next.js server env (no trailing slashes):
+
+```
+SIGLIP_SERVICE_URL=https://<host>            # weld classifier, POST /classify
+SIGLIP_API_KEY=<siglip secret>
+MODERATION_SERVICE_URL=https://<host>        # same host on the droplet; POST /moderate
+MODERATION_API_KEY=<moderation secret>       # a different secret from SIGLIP_API_KEY
+```
+
+App Platform (`.do/app.yaml`) only defines the weld service; for moderation
+there, add a second service component with `SERVICE_MODE=moderation` and its own
+`MODERATION_API_KEY` secret (another 4 GB instance), or use the droplet setup.
 
 ## Layout
 
 ```
-app/config.py      env settings
-app/prompts.py     prompt templates + concepts (edit here to tune)
-app/scoring.py     pure numpy decision rule + tag groups
-app/classifier.py  SigLIP loading, prompt-embedding precompute, image inference
-app/imaging.py     safe decode (format allow-list, bomb guard, EXIF transpose)
-app/main.py        FastAPI app (create_app(settings, classifier_factory) for tests)
-scripts/           download_model.py (Docker build), eval.py (threshold tuning)
-tests/             pytest, model mocked
+app/config.py               env settings (SERVICE_MODE, weld + moderation)
+app/prompts.py              weld prompt templates + concepts (edit here to tune)
+app/scoring.py              pure numpy weld decision rule + tag groups
+app/moderation_prompts.py   moderation flagged / safe concepts
+app/moderation.py           pure numpy moderation decision rule
+app/classifier.py           SigLIP loading + prompt-embedding precompute (SiglipBackbone),
+                            SiglipClassifier (weld) / SiglipModerator (moderation)
+app/imaging.py              safe decode (format allow-list, bomb guard, EXIF transpose)
+app/main.py                 FastAPI app (create_app(settings, classifier_factory) for tests)
+scripts/                    download_model.py (Docker build), eval.py (weld thresholds),
+                            eval_moderation.py (benign false-reject check)
+tests/                      pytest, model mocked
 ```
