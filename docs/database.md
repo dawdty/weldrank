@@ -72,3 +72,25 @@ GoTrue hides trigger errors: a failed signup comes back as **"Database error sav
 - All functions are `security definer` with `set search_path = ''` and fully-qualified names. Execute is revoked from `public`, `anon` and `authenticated`, then granted per the table above.
 - Storage: bucket `welds` is public, with a 1 MB limit and webp/jpeg/png only. It has a public SELECT policy and no user write policies, so only the service role writes `{user_id}/{weld_id}.webp`.
 - Deleting a weld row does **not** delete its storage object. Delete the object with the admin client in the same route if needed.
+
+## Forum (Discuss)
+
+Migration: `supabase/migrations/20261219010000_forum.sql` (after the avatars migration).
+
+- Tables: `forum_categories` (seeded, read-only), `forum_threads` (opening post in `body`), `forum_posts` (replies), `forum_throttle` (no client access).
+- Views: `forum_category_feed` (= `ForumCategory`), `forum_thread_feed` (= `ForumThread`), `forum_post_feed` (= `ForumPost`). All `security_invoker`.
+- RPC: `forum_hot_threads(p_hours = 48, p_limit = 5)` (anon, authenticated) returns `forum_thread_feed` rows with at least 3 posts (opening post plus replies) in the window, ordered by `(posts + 2 * distinct posters) / (hours since newest post + 2)^1.5`. `p_hours` is clamped to 1..720 and `p_limit` to 1..50.
+- Inserts come straight from the browser client. Threads accept `{ category_slug, title, body }` and posts accept `{ thread_id, body }`. `user_id` defaults to `auth.uid()`, and RLS requires it to match. Other columns are not granted. Owners can delete their own rows. Deleting a thread cascades to its replies, and deleting a reply recomputes `reply_count` and `last_post_at`. There is no UPDATE.
+- Text is normalised by BEFORE INSERT triggers: CRLF becomes LF, control characters other than tab and newline are dropped, runs of more than 3 blank lines are collapsed to 3, and the text is trimmed. Titles become a single line with whitespace runs collapsed. Lengths are checked after normalisation: title 3–120, body 1–10000.
+- Rate limits (atomic upsert on `forum_throttle`): 1 thread per 60 s (`thread:<uuid>`) and 1 reply per 10 s (`reply:<uuid>`) per user. A failed insert rolls back its throttle claim.
+
+Errors on insert:
+
+| Message | Code | Meaning |
+|---|---|---|
+| `rate_limited` | P0001 | Too soon since your last thread (60 s) or reply (10 s) |
+| `invalid_title` | 22023 | Title not 3–120 chars after normalisation |
+| `invalid_body` | 22023 | Body empty or over 10000 chars after normalisation |
+| `not_authenticated` | 28000 | No user id (normally RLS blocks anon first with 42501) |
+| (FK violation) | 23503 | Unknown `category_slug` or deleted thread |
+| `unsupported Unicode escape sequence` | 22P05 | Body contained `\u0000` (Postgres text cannot hold NUL) |

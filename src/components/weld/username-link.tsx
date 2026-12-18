@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CalendarDays, MapPin, Swords, UserRound } from "lucide-react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/lib/supabase/client";
@@ -85,12 +86,11 @@ export function UsernameLink({
       </HoverCardTrigger>
       <HoverCardContent align="start" className="w-72 p-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3">
-          <div
-            aria-hidden
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 font-heading text-lg font-semibold text-primary uppercase ring-1 ring-primary/30"
-          >
-            {username.slice(0, 1)}
-          </div>
+          <UserAvatar
+            username={username}
+            avatarPath={state?.status === "ready" ? state.profile?.avatar_path : null}
+            size={40}
+          />
           <div className="min-w-0">
             <p className="truncate font-heading text-sm font-semibold">@{username}</p>
             <p className="text-xs text-muted-foreground">Welder</p>

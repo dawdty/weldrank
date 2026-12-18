@@ -5,6 +5,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatLocation } from "@/lib/geo";
 import { accountAgeDays } from "@/lib/welds";
 import type { Profile } from "@/lib/types";
+import { AvatarEditor } from "./avatar-editor";
+import { UserAvatar } from "./user-avatar";
 
 const joinedFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 const numberFormat = new Intl.NumberFormat("en-US");
@@ -38,12 +40,16 @@ export function ProfileHeader({
       />
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-4">
-          <div
-            aria-hidden
-            className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary/15 font-mono text-2xl font-bold text-primary ring-1 ring-primary/30"
-          >
-            {profile.username.charAt(0).toUpperCase()}
-          </div>
+          {isSelf ? (
+            <AvatarEditor username={profile.username} avatarPath={profile.avatar_path} />
+          ) : (
+            <UserAvatar
+              username={profile.username}
+              avatarPath={profile.avatar_path}
+              size={96}
+              className="ring-2 ring-primary/30"
+            />
+          )}
           <div className="grid gap-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <h1 id="profile-name" className="font-mono text-2xl font-semibold tracking-tight">

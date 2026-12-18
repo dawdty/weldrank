@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { CommentSection } from "@/components/comments/comment-section";
 import { formatScore } from "@/components/comments/format";
 import { UsernameLink } from "@/components/weld/username-link";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { weldImageUrl } from "@/lib/welds";
 import type { WeldWithMeta } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -183,8 +184,10 @@ export function WeldCard({
     <div className={cn("flex items-end gap-3 px-3.5 pt-2 pb-3.5", isDetail && "px-5 pb-4")}>
       <div className="min-w-0 flex-1 space-y-1.5">
         <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-          <span>
-            by <UsernameLink username={weld.username} />
+          <span className="inline-flex items-center gap-1.5">
+            by
+            <UserAvatar username={weld.username} avatarPath={weld.author_avatar_path} size={20} />
+            <UsernameLink username={weld.username} />
           </span>
           {isDetail && (
             <>

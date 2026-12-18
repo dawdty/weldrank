@@ -25,12 +25,12 @@ async function UserMenuInner() {
 
   const { data: profile } = await supabase
     .from("public_profiles")
-    .select("username")
+    .select("username, avatar_path")
     .eq("id", user.id)
-    .maybeSingle<{ username: string }>();
+    .maybeSingle<{ username: string; avatar_path: string | null }>();
 
   const username =
     profile?.username ?? (user.user_metadata?.username as string | undefined) ?? user.email?.split("@")[0] ?? "account";
 
-  return <UserMenuDropdown username={username} hasProfile={Boolean(profile)} />;
+  return <UserMenuDropdown username={username} hasProfile={Boolean(profile)} avatarPath={profile?.avatar_path ?? null} />;
 }

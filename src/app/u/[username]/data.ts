@@ -20,7 +20,7 @@ export const getProfileByUsername = cache(async (raw: string): Promise<Profile |
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("public_profiles")
-    .select("id, username, created_at, vote_count, location_city, location_region, location_country, location_updated_at")
+    .select("id, username, created_at, vote_count, location_city, location_region, location_country, location_updated_at, avatar_path")
     .eq("username", username)
     .maybeSingle<Profile>();
   if (error) throw new Error(`Failed to load profile: ${error.message}`);

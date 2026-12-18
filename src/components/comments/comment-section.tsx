@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { UsernameLink } from "@/components/weld/username-link";
+import { UserAvatar } from "@/components/profile/user-avatar";
 import { createClient } from "@/lib/supabase/client";
 import type { CommentVoteValue, CommentWithMeta } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -240,6 +241,7 @@ function CommentItem({
   const [confirming, setConfirming] = useState(false);
   return (
     <article className="flex gap-3">
+      <UserAvatar username={comment.username} avatarPath={comment.author_avatar_path} size={24} className="mt-px" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
           <UsernameLink username={comment.username} />
