@@ -7,6 +7,7 @@ import { DiscussHeader } from "@/components/forum/discuss-header";
 import { CategoryList } from "@/components/forum/category-list";
 import { ForumEmptyState } from "@/components/forum/empty-state";
 import { HotThreads } from "@/components/forum/hot-threads";
+import { ActiveUsersMap } from "@/components/presence/active-users-map";
 import { ThreadList } from "@/components/forum/thread-row";
 import { getCategories, getHotThreads, getLatestThreads } from "./data";
 import { DiscussIndexSkeleton } from "./skeletons";
@@ -33,6 +34,8 @@ async function DiscussIndex() {
   return (
     <>
       <HotThreads threads={hot} />
+
+      <ActiveUsersMap />
 
       <section aria-labelledby="categories-heading" className="grid gap-3">
         <h2 id="categories-heading" className="flex items-center gap-2 font-heading text-lg font-semibold">

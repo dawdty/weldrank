@@ -3,6 +3,7 @@ import { Oxanium, Fira_Code } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader } from "@/components/site-header";
+import { PresenceProvider } from "@/components/presence/presence-provider";
 import "./globals.css";
 
 const oxanium = Oxanium({ variable: "--font-oxanium", subsets: ["latin"] });
@@ -18,8 +19,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`dark ${oxanium.variable} ${firaCode.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
         <TooltipProvider>
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <PresenceProvider>
+            <SiteHeader />
+            <main className="flex-1">{children}</main>
+          </PresenceProvider>
           <Toaster richColors position="top-center" />
         </TooltipProvider>
       </body>

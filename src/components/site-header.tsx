@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Flame } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { UserMenu } from "@/components/auth/user-menu";
+import { ActiveUsersBadge } from "@/components/presence/active-users-badge";
 
 const NAV = [
   { href: "/", label: "Vote" },
@@ -24,6 +25,7 @@ export function SiteHeader() {
               {n.label}
             </Link>
           ))}
+          <ActiveUsersBadge />
         </nav>
         <div className="ml-auto">
           <UserMenu />
