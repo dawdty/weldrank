@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { ForumCategory, ForumPost, ForumThread } from "@/lib/types";
@@ -33,6 +34,7 @@ export const getCategory = cache(async (raw: string): Promise<ForumCategory | nu
 
 /** Hot threads; returns [] (section hidden) on error so the index still renders. */
 export async function getHotThreads(): Promise<ForumThread[]> {
+  await connection(); // request-time only; avoids a doomed fetch during the prerender pass
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("forum_hot_threads", { p_hours: 48, p_limit: HOT_LIMIT });
   if (error) {
