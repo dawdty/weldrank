@@ -51,8 +51,8 @@ minimum_password_length = 8
 [auth.email]
 enabled = true
 double_confirm_changes = true
-# On in production; locally the link lands in the local_smtp inbox above.
-enable_confirmations = true
+# Off: sign-up logs the user straight in (no confirmation email). Production: Supabase dashboard → Authentication → Sign In / Providers → Email → "Confirm email".
+enable_confirmations = false
 secure_password_change = false
 max_frequency = "1s"
 otp_length = 6
