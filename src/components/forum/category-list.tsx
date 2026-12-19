@@ -12,7 +12,7 @@ export function CategoryList({ categories }: { categories: ForumCategory[] }) {
         <li key={c.slug}>
           <Link
             href={`/discuss/${c.slug}`}
-            className="group flex h-full items-center gap-3.5 rounded-xl bg-card p-4 ring-1 ring-foreground/10 transition-all outline-none hover:bg-muted/40 hover:ring-primary/40 focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="group flex h-full items-center gap-3.5 rounded-xl bg-card p-4 ring-1 ring-foreground/10 transition-all outline-none hover:bg-muted/40 hover:ring-2 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <CategoryIcon slug={c.slug} />
             <div className="min-w-0 flex-1">

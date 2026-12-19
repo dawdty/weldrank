@@ -2,7 +2,6 @@
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { usePresence } from "./presence-provider";
-import { PingDot } from "./ping-dot";
 
 export function ActiveUsersBadge() {
   const { ready, count } = usePresence();
@@ -17,7 +16,6 @@ export function ActiveUsersBadge() {
           />
         }
       >
-        <PingDot />
         {ready ? count : "–"}
         <span className="hidden text-muted-foreground sm:inline">online</span>
       </TooltipTrigger>

@@ -317,7 +317,7 @@ export function WeldCard({
       data-comments-open={(mode === "collapsible" && open) || undefined}
       className={cn(
         "relative flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10 transition-[box-shadow,filter]",
-        selectable && !disabled && "hover:shadow-lg hover:ring-primary/40",
+        selectable && !disabled && "hover:shadow-lg hover:ring-2 hover:ring-primary/60",
         "has-[[data-weld-select]:focus-visible]:ring-2 has-[[data-weld-select]:focus-visible]:ring-ring",
         selectable && !disabled && "has-[[data-weld-select]:active]:ring-2 has-[[data-weld-select]:active]:ring-primary",
         state === "won" && "shadow-xl shadow-primary/25 ring-2 ring-primary",

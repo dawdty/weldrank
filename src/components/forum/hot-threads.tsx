@@ -34,7 +34,7 @@ export function HotThreads({ threads }: { threads: ForumThread[] }) {
       <ol className="relative mt-4 grid gap-2.5 md:grid-cols-2 lg:grid-cols-3">
         {threads.map((t, i) => (
           <li key={t.id}>
-            <article className="group relative flex h-full flex-col gap-2 rounded-xl bg-background/60 p-3.5 ring-1 ring-foreground/10 backdrop-blur transition-colors hover:bg-background/90 hover:ring-primary/40 focus-within:ring-primary/60">
+            <article className="group relative flex h-full flex-col gap-2 rounded-xl bg-background/60 p-3.5 ring-1 ring-foreground/10 backdrop-blur transition-colors hover:bg-background/90 hover:ring-2 hover:ring-primary/60 focus-within:ring-primary/60">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs font-semibold text-primary tabular-nums" aria-hidden>
                   #{i + 1}
