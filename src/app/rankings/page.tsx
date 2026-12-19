@@ -32,10 +32,10 @@ export default function RankingsPage({ searchParams }: { searchParams: SearchPar
       <Suspense
         fallback={
           <>
+            <Skeleton className="h-22 w-full rounded-xl" />
             <RankingsHeader>
               <Skeleton className="h-10 w-64 rounded-lg" />
             </RankingsHeader>
-            <Skeleton className="h-22 w-full rounded-xl" />
             <div className="grid gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:items-start">
               <UserLeaderboardSkeleton />
               <RankingsGridSkeleton />
@@ -87,11 +87,11 @@ async function Rankings({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
+      {week?.ends_at && <WeekCountdown key={week.ends_at} endsAt={week.ends_at} />}
+
       <RankingsHeader>
         <SortToggle sort={sort} />
       </RankingsHeader>
-
-      {week?.ends_at && <WeekCountdown key={week.ends_at} endsAt={week.ends_at} />}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:items-start">
         <aside className="lg:sticky lg:top-20">

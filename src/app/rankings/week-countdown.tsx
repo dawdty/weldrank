@@ -116,7 +116,7 @@ export function WeekCountdown({ endsAt }: { endsAt: string }) {
             <motion.span
               className="absolute top-1/2 right-0 size-2.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-primary"
               style={{ boxShadow: "0 0 12px 3px var(--primary)" }}
-              animate={{ opacity: [0.6, 1, 0.6], scale: [0.85, 1.15, 0.85] }}
+              animate={{ scale: [0.85, 1.15, 0.85] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
             />
           )}
