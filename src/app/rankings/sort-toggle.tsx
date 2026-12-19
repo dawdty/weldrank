@@ -11,7 +11,7 @@ const OPTIONS: { value: SortOrder; label: string; Icon: typeof ArrowDownWideNarr
 
 export function SortToggle({ sort }: { sort: SortOrder }) {
   return (
-    <nav aria-label="Sort order" className="inline-flex rounded-lg bg-muted p-1 ring-1 ring-foreground/10">
+    <nav aria-label="Sort order" className="inline-flex shrink-0 self-start rounded-lg bg-muted p-1 ring-1 ring-foreground/10 sm:self-auto">
       {OPTIONS.map(({ value, label, Icon }) => {
         const active = value === sort;
         return (
@@ -21,7 +21,7 @@ export function SortToggle({ sort }: { sort: SortOrder }) {
             aria-current={active ? "page" : undefined}
             scroll={false}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
               active
                 ? "bg-background text-foreground shadow-sm ring-1 ring-foreground/10"
                 : "text-muted-foreground hover:text-foreground",
