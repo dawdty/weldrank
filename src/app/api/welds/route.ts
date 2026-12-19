@@ -19,7 +19,7 @@ import { autoWeldTitle } from "@/app/upload/_lib/auto-title";
 export const maxDuration = 60;
 
 /** Minimum gap between two uploads from the same user. */
-const UPLOAD_COOLDOWN_MS = 30_000;
+const UPLOAD_COOLDOWN_MS = 10_000;
 /** Multipart framing + title on top of the file itself. */
 const MULTIPART_SLACK_BYTES = 64 * 1024;
 
@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
 
   const admin = createAdminClient();
 
-  // 4. Rate limit: one upload per 30 s per user
+  // 4. Rate limit: one upload per 10 s per user
   const since = new Date(Date.now() - UPLOAD_COOLDOWN_MS).toISOString();
   const { count: recent, error: recentError } = await admin
     .from("welds")
@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
   if (recentError) return err(500, "Couldn't check your recent uploads. Try again.");
   if ((recent ?? 0) > 0) {
     return NextResponse.json(
-      { error: "You just uploaded a weld. Wait 30 seconds before the next one." },
+      { error: "You just uploaded a weld. Wait 10 seconds before the next one." },
       { status: 429, headers: { "Retry-After": String(UPLOAD_COOLDOWN_MS / 1000) } },
     );
   }

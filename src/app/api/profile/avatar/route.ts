@@ -9,7 +9,7 @@ import { AvatarImageError, processAvatarImage } from "./_lib/avatar-image";
 export const maxDuration = 30;
 
 /** Minimum gap between two avatar changes from the same user. */
-const AVATAR_COOLDOWN_MS = 30_000;
+const AVATAR_COOLDOWN_MS = 10_000;
 /** Multipart framing on top of the file itself. */
 const MULTIPART_SLACK_BYTES = 16 * 1024;
 
@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
   }
   const claimedRow = (claimed as { avatar_path: string | null }[] | null)?.[0];
   if (!claimedRow) {
-    return err(429, "You just changed your photo. Wait 30 seconds before trying again.", {
+    return err(429, "You just changed your photo. Wait 10 seconds before trying again.", {
       "Retry-After": String(AVATAR_COOLDOWN_MS / 1000),
     });
   }

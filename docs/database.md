@@ -82,13 +82,13 @@ Migration: `supabase/migrations/20261219010000_forum.sql` (after the avatars mig
 - RPC: `forum_hot_threads(p_hours = 48, p_limit = 5)` (anon, authenticated) returns `forum_thread_feed` rows with at least 3 posts (opening post plus replies) in the window, ordered by `(posts + 2 * distinct posters) / (hours since newest post + 2)^1.5`. `p_hours` is clamped to 1..720 and `p_limit` to 1..50.
 - Inserts come straight from the browser client. Threads accept `{ category_slug, title, body }` and posts accept `{ thread_id, body }`. `user_id` defaults to `auth.uid()`, and RLS requires it to match. Other columns are not granted. Owners can delete their own rows. Deleting a thread cascades to its replies, and deleting a reply recomputes `reply_count` and `last_post_at`. There is no UPDATE.
 - Text is normalised by BEFORE INSERT triggers: CRLF becomes LF, control characters other than tab and newline are dropped, runs of more than 3 blank lines are collapsed to 3, and the text is trimmed. Titles become a single line with whitespace runs collapsed. Lengths are checked after normalisation: title 3–120, body 1–10000.
-- Rate limits (atomic upsert on `forum_throttle`): 1 thread per 60 s (`thread:<uuid>`) and 1 reply per 10 s (`reply:<uuid>`) per user. A failed insert rolls back its throttle claim.
+- Rate limits (atomic upsert on `forum_throttle`): 1 thread per 30 s (`thread:<uuid>`) and 1 reply per 10 s (`reply:<uuid>`) per user. A failed insert rolls back its throttle claim.
 
 Errors on insert:
 
 | Message | Code | Meaning |
 |---|---|---|
-| `rate_limited` | P0001 | Too soon since your last thread (60 s) or reply (10 s) |
+| `rate_limited` | P0001 | Too soon since your last thread (30 s) or reply (10 s) |
 | `invalid_title` | 22023 | Title not 3–120 chars after normalisation |
 | `invalid_body` | 22023 | Body empty or over 10000 chars after normalisation |
 | `not_authenticated` | 28000 | No user id (normally RLS blocks anon first with 42501) |

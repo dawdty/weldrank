@@ -47,7 +47,7 @@ function errorMessage(status: number, fallback?: string) {
     case 422:
       return "That photo didn't pass our content check (no nudity, sexual content or gore). Pick a different photo.";
     case 429:
-      return "You just changed your photo. Wait 30 seconds and try again.";
+      return "You just changed your photo. Wait 10 seconds and try again.";
     case 503:
       return "The photo checker is offline right now, so we can't accept new photos. Try again in a few minutes.";
     default:

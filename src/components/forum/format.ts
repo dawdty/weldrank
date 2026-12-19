@@ -49,7 +49,7 @@ export function forumErrorMessage(
   if (msg === "banned") return BANNED_MESSAGE;
   if (/rate_limited/i.test(msg)) {
     return kind === "thread"
-      ? "Slow down — you can start a new thread once a minute."
+      ? "Slow down — you can start a new thread every 30 seconds."
       : "Slow down — you can reply every 10 seconds.";
   }
   if (/invalid_title/i.test(msg)) return "That title doesn't meet the length rules (3–120 characters).";
