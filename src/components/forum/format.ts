@@ -4,6 +4,8 @@ import { BANNED_MESSAGE } from "@/lib/banned";
 
 export const THREAD_TITLE_MIN = 3;
 export const THREAD_TITLE_MAX = 120;
+/** Seconds between two new threads from one user (forum_threads_before_insert). */
+export const THREAD_COOLDOWN_S = 30;
 export const POST_BODY_MAX = 10_000;
 export const THREADS_PER_PAGE = 25;
 
@@ -49,7 +51,7 @@ export function forumErrorMessage(
   if (msg === "banned") return BANNED_MESSAGE;
   if (/rate_limited/i.test(msg)) {
     return kind === "thread"
-      ? "Slow down — you can start a new thread every 30 seconds."
+      ? `Slow down — you can start a new thread every ${THREAD_COOLDOWN_S} seconds.`
       : "Slow down — you can reply every 10 seconds.";
   }
   if (/invalid_title/i.test(msg)) return "That title doesn't meet the length rules (3–120 characters).";

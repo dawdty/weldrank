@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Send } from "lucide-react";
+import { Hourglass, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { CategoryIcon } from "./category-icon";
 import { CharCounter } from "./char-counter";
-import { POST_BODY_MAX, THREAD_TITLE_MAX, THREAD_TITLE_MIN, forumErrorMessage } from "./format";
+import { POST_BODY_MAX, THREAD_COOLDOWN_S, THREAD_TITLE_MAX, THREAD_TITLE_MIN, forumErrorMessage } from "./format";
 import { newThreadSchema } from "./schemas";
 
 type CategoryOption = { slug: string; name: string; description: string };
@@ -37,13 +37,79 @@ export function NewThreadForm({
   const [status, setStatus] = useState<"idle" | "posting" | "redirecting">("idle");
   const busy = status !== "idle";
 
+  // Thread cooldown (enforced by the database): when it ends, from the user's newest thread.
+  const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const cooldownLeft = cooldownUntil == null ? 0 : Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+  const coolingDown = cooldownLeft > 0;
+
+  /** When the cooldown ends (ms), from the user's newest thread; `fallback` assumes a full one. */
+  async function fetchCooldownUntil(fallback: boolean): Promise<number | null> {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    let until: number | null = fallback ? Date.now() + THREAD_COOLDOWN_S * 1000 : null;
+    if (user) {
+      const { data } = await supabase
+        .from("forum_threads")
+        .select("created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle<{ created_at: string }>();
+      if (data) {
+        const fromLast = new Date(data.created_at).getTime() + THREAD_COOLDOWN_S * 1000;
+        if (fromLast > Date.now()) until = fromLast;
+      }
+    }
+    return until;
+  }
+
+  // On open: if the user just posted a thread, show the remaining cooldown straight away.
+  useEffect(() => {
+    let alive = true;
+    void fetchCooldownUntil(false).then((until) => {
+      if (!alive) return;
+      setNow(Date.now());
+      setCooldownUntil(until);
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Tick once a second while cooling down.
+  useEffect(() => {
+    if (!coolingDown) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [coolingDown]);
+
+  // Next.js keeps this page's state when you navigate away and back. After a successful post,
+  // reset the form as it is hidden so returning shows an empty form, not "Posted! Opening…".
+  const redirectingRef = useRef(false);
+  useEffect(
+    () => () => {
+      if (redirectingRef.current) {
+        redirectingRef.current = false;
+        setStatus("idle");
+        setTitle("");
+        setBody("");
+        setErrors({});
+        setCooldownUntil(Date.now() + THREAD_COOLDOWN_S * 1000);
+      }
+    },
+    [],
+  );
+
   const items = useMemo(() => categories.map((c) => ({ value: c.slug, label: c.name })), [categories]);
   const selected = categories.find((c) => c.slug === category);
   const titleCount = title.trim().length;
   const bodyCount = body.trim().length;
 
   async function submit() {
-    if (busy) return;
+    if (busy || coolingDown) return;
     const parsed = newThreadSchema.safeParse({ category: category ?? "", title, body });
     if (!parsed.success) {
       const next: FieldErrors = {};
@@ -65,9 +131,16 @@ export function NewThreadForm({
       .single();
     if (error || !data) {
       setStatus("idle");
+      if (/rate_limited/i.test(error?.message ?? "")) {
+        const until = await fetchCooldownUntil(true);
+        setNow(Date.now());
+        setCooldownUntil(until);
+        return;
+      }
       toast.error(forumErrorMessage(error, "thread"));
       return;
     }
+    redirectingRef.current = true;
     setStatus("redirecting");
     toast.success("Thread posted");
     router.push(`/discuss/t/${(data as { id: string }).id}`);
@@ -191,6 +264,27 @@ export function NewThreadForm({
         </p>
       </div>
 
+      {coolingDown && (
+        <div
+          role="status"
+          className="relative flex items-center gap-3 overflow-hidden rounded-lg bg-primary/10 px-3.5 py-2.5 text-sm ring-1 ring-primary/30"
+        >
+          <Hourglass className="size-4 shrink-0 text-primary" aria-hidden />
+          <p className="flex-1">
+            <span className="font-medium">Cooldown.</span>{" "}
+            <span className="text-muted-foreground">
+              You can start a new thread every {THREAD_COOLDOWN_S} seconds. Your draft is kept.
+            </span>
+          </p>
+          <span className="font-mono text-base font-semibold text-primary tabular-nums">{cooldownLeft}s</span>
+          <span
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary/60 transition-transform duration-1000 ease-linear"
+            style={{ transform: `scaleX(${cooldownLeft / THREAD_COOLDOWN_S})` }}
+          />
+        </div>
+      )}
+
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground" aria-live="polite">
           {status === "posting" ? "Posting your thread…" : status === "redirecting" ? "Posted! Opening your thread…" : ""}
@@ -202,9 +296,15 @@ export function NewThreadForm({
           >
             Cancel
           </Link>
-          <Button type="submit" size="lg" disabled={busy}>
-            {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
-            Post thread
+          <Button type="submit" size="lg" disabled={busy || coolingDown}>
+            {busy ? (
+              <Loader2 className="animate-spin" aria-hidden />
+            ) : coolingDown ? (
+              <Hourglass aria-hidden />
+            ) : (
+              <Send aria-hidden />
+            )}
+            {coolingDown ? `Wait ${cooldownLeft}s` : "Post thread"}
           </Button>
         </div>
       </div>

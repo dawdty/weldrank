@@ -2,7 +2,7 @@ import { formatScore } from "@/lib/welds";
 import { cn } from "@/lib/utils";
 
 export const USER_SCORE_LABEL = "This week's score: sum of this week's weld scores";
-export const CUMULATIVE_SCORE_LABEL = "Cumulative score: every finished week's score added up";
+export const CUMULATIVE_SCORE_LABEL = "All-time score: every finished week's score added up";
 
 /** The weekly-score orange. Always orange (sign carries the direction). */
 export const WEEKLY_ORANGE = "oklch(0.76 0.17 55)";
@@ -50,15 +50,18 @@ export function UserScore({
   );
 }
 
-/** Cumulative score, uncoloured (negative stays destructive so the sign is obvious). */
+/** All-time (cumulative) score: a grey pill matching the weekly one. Always grey. */
 export function CumulativeScore({ score, className }: { score: number; className?: string }) {
   const r = Math.round(score);
   return (
     <span
       title={CUMULATIVE_SCORE_LABEL}
-      className={cn("font-mono tabular-nums", r < 0 ? "text-destructive" : "text-foreground", className)}
+      className={cn(
+        "inline-flex shrink-0 items-center rounded-full bg-muted px-1.5 py-0.5 font-mono text-[11px] leading-none font-semibold whitespace-nowrap text-muted-foreground tabular-nums ring-1 ring-foreground/15 ring-inset",
+        className,
+      )}
     >
-      <span className="sr-only">Cumulative score </span>
+      <span className="sr-only">All-time score </span>
       {formatScore(r)}
     </span>
   );

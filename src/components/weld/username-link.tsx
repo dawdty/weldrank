@@ -127,13 +127,13 @@ export function UsernameLink({
               <p className="flex items-center gap-2" title={USER_SCORE_LABEL}>
                 <CalendarClock className="size-3.5 shrink-0" aria-hidden />
                 <span className="flex items-center gap-1.5">
-                  This week <UserScore score={state.profile.weekly_score} separator={false} />
+                  This week: <UserScore score={state.profile.weekly_score} separator={false} />
                 </span>
               </p>
               <p className="flex items-center gap-2" title={CUMULATIVE_SCORE_LABEL}>
                 <Trophy className="size-3.5 shrink-0" aria-hidden />
                 <span>
-                  Cumulative <CumulativeScore score={state.profile.user_score} className="font-medium" />
+                  All time: <CumulativeScore score={state.profile.user_score} />
                 </span>
               </p>
               <p className="flex items-center gap-2">

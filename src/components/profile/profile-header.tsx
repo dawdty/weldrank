@@ -67,7 +67,7 @@ export function ProfileHeader({
               </h1>
               <UserScore score={profile.weekly_score} className="text-base" />
               <span className="text-sm text-muted-foreground">
-                cumulative <CumulativeScore score={profile.user_score} className="font-medium" />
+                all time: <CumulativeScore score={profile.user_score} className="text-sm" />
               </span>
               {isSelf && <Badge variant="secondary">You</Badge>}
               {isAdmin && <AdminBadge />}

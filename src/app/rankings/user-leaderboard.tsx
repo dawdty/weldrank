@@ -70,7 +70,7 @@ export async function UserLeaderboard({ sort }: { sort: SortOrder }) {
                   <p className="flex items-center gap-1 text-xs text-muted-foreground">
                     {u.weld_count} {u.weld_count === 1 ? "weld" : "welds"}
                     <span aria-hidden className="text-muted-foreground/60">·</span>
-                    <CumulativeScore score={u.cumulative_score} className="text-muted-foreground" />
+                    <CumulativeScore score={u.cumulative_score} />
                   </p>
                 </div>
                 <UserScore score={u.user_score} separator={false} className="text-sm" />

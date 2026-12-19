@@ -36,7 +36,7 @@ export function RankingsHeader({ children }: { children?: React.ReactNode }) {
       <div>
         <h1 className="font-heading text-3xl font-bold tracking-tight">Weekly Rankings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          This week’s welders and welds, ranked by head-to-head votes. When the clock hits zero, each welder’s weekly score is added to their cumulative score and the board is cleared.
+          This week’s welders and welds, ranked by head-to-head votes. When the clock hits zero, each welder’s weekly score is added to their all-time score and the board is cleared.
         </p>
       </div>
       {children}
