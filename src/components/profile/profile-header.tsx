@@ -65,8 +65,10 @@ export function ProfileHeader({
               <h1 id="profile-name" className="font-mono text-2xl font-semibold tracking-tight">
                 @{profile.username}
               </h1>
-              <UserScore score={profile.weekly_score} className="text-base" />
-              <span className="text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                this week: <UserScore score={profile.weekly_score} separator={false} className="text-base" />
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                 all time: <CumulativeScore score={profile.user_score} className="text-sm" />
               </span>
               {isSelf && <Badge variant="secondary">You</Badge>}
