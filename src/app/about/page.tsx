@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarClock, Flame, MessagesSquare, ShieldCheck, Swords, Trophy, Upload } from "lucide-react";
+import { Flame } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 
 const DESCRIPTION =
@@ -18,39 +18,6 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
-
-const SECTIONS = [
-  {
-    icon: Swords,
-    title: "Vote in the arena",
-    body: "Two welds appear side by side. Pick the better one by clicking it or pressing ← / →. Judge bead consistency, penetration, undercut, porosity, spatter and overall cleanliness. Every vote moves both welds' scores.",
-  },
-  {
-    icon: CalendarClock,
-    title: "Weekly rankings",
-    body: "The rankings page shows this week's welds and welders, ordered by score, with a countdown to the Saturday night reset. Your weekly score is the sum of your welds' scores for the week.",
-  },
-  {
-    icon: Trophy,
-    title: "All-time score",
-    body: "When the week ends, your weekly score is banked into your all-time score, shown next to your profile. Good weeks add to it, bad weeks subtract, so it reflects your track record over time.",
-  },
-  {
-    icon: Upload,
-    title: "Upload your welds",
-    body: "After 10 votes you can post your own welds and see how they stack up against welders everywhere. Uploads are checked automatically to make sure they're real weld photos, and the same image can't be posted twice.",
-  },
-  {
-    icon: MessagesSquare,
-    title: "Discuss",
-    body: "The forum covers technique, gear, jobs, projects and certification. Ask why your root pass has porosity, compare machines, or share what you're building.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Fair play",
-    body: "Votes are rate limited, uploads are screened, and moderators can remove content and ban accounts that game the rankings or break the rules.",
-  },
-];
 
 export default function AboutPage() {
   const jsonLd = {
@@ -86,25 +53,6 @@ export default function AboutPage() {
           </Link>
         </div>
       </header>
-
-      <section aria-labelledby="how-heading" className="grid gap-5">
-        <h2 id="how-heading" className="font-heading text-2xl font-semibold">
-          How WeldRank works
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {SECTIONS.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="flex gap-3.5 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-primary ring-1 ring-foreground/10">
-                <Icon className="size-4.5" aria-hidden />
-              </span>
-              <div>
-                <h3 className="font-heading font-semibold">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section aria-labelledby="why-heading" className="grid gap-3">
         <h2 id="why-heading" className="font-heading text-2xl font-semibold">
