@@ -1,11 +1,15 @@
 import { formatScore } from "@/lib/welds";
 import { cn } from "@/lib/utils";
 
-export const USER_SCORE_LABEL = "Weldrank score: sum of their weld scores";
+export const USER_SCORE_LABEL = "Cumulative score: every finished week's score added up";
+export const WEEKLY_SCORE_LABEL = "This week's score: sum of this week's weld scores";
+
+/** The cumulative-score orange. Always orange (sign carries the direction). */
+export const CUMULATIVE_ORANGE = "oklch(0.76 0.17 55)";
 
 /**
- * Compact Weldrank score shown right after a handle: "· +248". Positive = primary,
- * negative = destructive, zero = muted. Works on server and client.
+ * Compact cumulative score shown right after a handle: "· +248" in an orange pill.
+ * Works on server and client.
  */
 export function UserScore({
   score,
@@ -18,7 +22,6 @@ export function UserScore({
   separator?: boolean;
 }) {
   const r = Math.round(score);
-  const text = formatScore(r);
   return (
     <span
       title={USER_SCORE_LABEL}
@@ -32,12 +35,35 @@ export function UserScore({
           ·
         </span>
       )}
-      <span className="sr-only">, Weldrank score </span>
+      <span className="sr-only">, cumulative score </span>
       <span
-        className={cn(r > 0 ? "text-primary" : r < 0 ? "text-destructive" : "text-muted-foreground")}
+        className="rounded-full px-1.5 py-0.5 font-semibold"
+        style={{
+          color: CUMULATIVE_ORANGE,
+          background: `color-mix(in oklch, ${CUMULATIVE_ORANGE} 16%, transparent)`,
+          boxShadow: `inset 0 0 0 1px color-mix(in oklch, ${CUMULATIVE_ORANGE} 40%, transparent)`,
+        }}
       >
-        {text}
+        {formatScore(r)}
       </span>
+    </span>
+  );
+}
+
+/** This week's score, plain: primary / destructive / muted by sign. */
+export function WeeklyScore({ score, className }: { score: number; className?: string }) {
+  const r = Math.round(score);
+  return (
+    <span
+      title={WEEKLY_SCORE_LABEL}
+      className={cn(
+        "font-mono tabular-nums",
+        r > 0 ? "text-foreground" : r < 0 ? "text-destructive" : "text-muted-foreground",
+        className,
+      )}
+    >
+      <span className="sr-only">This week&apos;s score </span>
+      {formatScore(r)}
     </span>
   );
 }

@@ -11,10 +11,11 @@ import { RankingsGrid, type RankedWeld } from "./rankings-grid";
 import { RankingsGridSkeleton, RankingsHeader } from "./rankings-skeleton";
 import { SortToggle, type SortOrder } from "./sort-toggle";
 import { UserLeaderboard, UserLeaderboardSkeleton } from "./user-leaderboard";
+import { WeekCountdown } from "./week-countdown";
 
 export const metadata: Metadata = {
-  title: "Rankings · Weldrank",
-  description: "Every weld ranked by head-to-head votes.",
+  title: "Weekly Rankings · Weldrank",
+  description: "This week's welds and welders, ranked by head-to-head votes. Resets every Saturday night.",
 };
 
 const PAGE_SIZE = 24;
@@ -34,6 +35,7 @@ export default function RankingsPage({ searchParams }: { searchParams: SearchPar
             <RankingsHeader>
               <Skeleton className="h-10 w-64 rounded-lg" />
             </RankingsHeader>
+            <Skeleton className="h-22 w-full rounded-xl" />
             <div className="grid gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:items-start">
               <UserLeaderboardSkeleton />
               <RankingsGridSkeleton />
@@ -54,13 +56,16 @@ async function Rankings({ searchParams }: { searchParams: SearchParams }) {
 
   const supabase = await createClient();
   const from = (requestedPage - 1) * PAGE_SIZE;
-  const { data, count, error } = await supabase
-    .from("weld_feed")
-    .select("*", { count: "exact" })
-    .order("score", { ascending: sort === "asc" })
-    .order("created_at", { ascending: sort === "asc" })
-    .order("id", { ascending: sort === "desc" })
-    .range(from, from + PAGE_SIZE - 1);
+  const [{ data, count, error }, { data: week }] = await Promise.all([
+    supabase
+      .from("weld_feed")
+      .select("*", { count: "exact" })
+      .order("score", { ascending: sort === "asc" })
+      .order("created_at", { ascending: sort === "asc" })
+      .order("id", { ascending: sort === "desc" })
+      .range(from, from + PAGE_SIZE - 1),
+    supabase.from("weekly_reset_state").select("ends_at").maybeSingle<{ ends_at: string }>(),
+  ]);
 
   const total = count ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -86,6 +91,8 @@ async function Rankings({ searchParams }: { searchParams: SearchParams }) {
         <SortToggle sort={sort} />
       </RankingsHeader>
 
+      {week?.ends_at && <WeekCountdown key={week.ends_at} endsAt={week.ends_at} />}
+
       <div className="grid gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:items-start">
         <aside className="lg:sticky lg:top-20">
           <Suspense fallback={<UserLeaderboardSkeleton />}>
@@ -101,15 +108,15 @@ async function Rankings({ searchParams }: { searchParams: SearchParams }) {
             <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
               <Swords className="size-8 text-muted-foreground" aria-hidden />
               <p className="font-heading text-lg font-semibold">
-                {total > 0 ? "Nothing on this page" : "No welds ranked yet"}
+                {total > 0 ? "Nothing on this page" : "No welds this week yet"}
               </p>
               <p className="max-w-sm text-sm text-muted-foreground">
                 {total > 0
                   ? "You've gone past the last page."
-                  : "Vote in the arena to unlock uploads, then post the first weld."}
+                  : "The board was just cleared. Upload a weld to get on this week's rankings."}
               </p>
-              <Link href={total > 0 ? href(1) : "/"} className={buttonVariants({ variant: "default" })}>
-                {total > 0 ? "Back to page 1" : "Go to the arena"}
+              <Link href={total > 0 ? href(1) : "/upload"} className={buttonVariants({ variant: "default" })}>
+                {total > 0 ? "Back to page 1" : "Upload a weld"}
               </Link>
             </div>
           ) : (

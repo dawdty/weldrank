@@ -1,7 +1,7 @@
 import { Users } from "lucide-react";
 import { rankTint } from "@/components/rankings/rank-tint";
 import { UserAvatar } from "@/components/profile/user-avatar";
-import { UserScore } from "@/components/weld/user-score";
+import { UserScore, WeeklyScore } from "@/components/weld/user-score";
 import { UsernameLink } from "@/components/weld/username-link";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -13,13 +13,14 @@ export type LeaderboardUser = {
   id: string;
   username: string;
   avatar_path: string | null;
-  user_score: number;
+  user_score: number; // this week's score
+  cumulative_score: number;
   weld_count: number;
   best_score: number;
   rank: number;
 };
 
-/** Left column of /rankings: users ranked by the sum of their weld scores. */
+/** Left column of /rankings: users ranked by this week's score (sum of their current weld scores). */
 export async function UserLeaderboard({ sort }: { sort: SortOrder }) {
   const supabase = await createClient();
   const { data, count, error } = await supabase
@@ -38,12 +39,12 @@ export async function UserLeaderboard({ sort }: { sort: SortOrder }) {
           <Users className="size-4 text-primary" aria-hidden />
           Welders
         </h2>
-        <span className="text-xs text-muted-foreground">sum of weld scores</span>
+        <span className="text-xs text-muted-foreground">this week</span>
       </div>
       {error ? (
         <p className="p-4 text-sm text-destructive">Couldn&apos;t load user rankings.</p>
       ) : users.length === 0 ? (
-        <p className="p-4 text-sm text-muted-foreground">No ranked welders yet.</p>
+        <p className="p-4 text-sm text-muted-foreground">No welders on the board this week yet.</p>
       ) : (
         <ol className="max-h-[70vh] divide-y overflow-y-auto lg:max-h-[calc(100dvh-14rem)]">
           {users.map((u) => {
@@ -66,11 +67,12 @@ export async function UserLeaderboard({ sort }: { sort: SortOrder }) {
                 <UserAvatar username={u.username} avatarPath={u.avatar_path} size={28} />
                 <div className="min-w-0 flex-1">
                   <UsernameLink username={u.username} className="block truncate text-sm font-medium" />
-                  <p className="text-xs text-muted-foreground">
+                  <p className="flex items-center gap-1 text-xs text-muted-foreground">
                     {u.weld_count} {u.weld_count === 1 ? "weld" : "welds"}
+                    <UserScore score={u.cumulative_score} />
                   </p>
                 </div>
-                <UserScore score={u.user_score} separator={false} className="text-base font-heading font-bold" />
+                <WeeklyScore score={u.user_score} className="font-heading text-base font-bold" />
               </li>
             );
           })}

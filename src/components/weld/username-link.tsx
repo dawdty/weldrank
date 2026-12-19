@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarDays, MapPin, Swords, Trophy, UserRound } from "lucide-react";
+import { CalendarClock, CalendarDays, MapPin, Swords, Trophy, UserRound } from "lucide-react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { USER_SCORE_LABEL, UserScore } from "@/components/weld/user-score";
+import { USER_SCORE_LABEL, UserScore, WEEKLY_SCORE_LABEL, WeeklyScore } from "@/components/weld/user-score";
 import { createClient } from "@/lib/supabase/client";
-import { accountAgeDays, formatScore } from "@/lib/welds";
+import { accountAgeDays } from "@/lib/welds";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -126,20 +126,14 @@ export function UsernameLink({
               </p>
               <p className="flex items-center gap-2" title={USER_SCORE_LABEL}>
                 <Trophy className="size-3.5 shrink-0" aria-hidden />
+                <span className="flex items-center gap-1.5">
+                  Cumulative score <UserScore score={state.profile.user_score} separator={false} />
+                </span>
+              </p>
+              <p className="flex items-center gap-2" title={WEEKLY_SCORE_LABEL}>
+                <CalendarClock className="size-3.5 shrink-0" aria-hidden />
                 <span>
-                  Weldrank score{" "}
-                  <span
-                    className={cn(
-                      "font-mono font-medium tabular-nums",
-                      state.profile.user_score > 0
-                        ? "text-primary"
-                        : state.profile.user_score < 0
-                          ? "text-destructive"
-                          : "text-foreground",
-                    )}
-                  >
-                    {formatScore(state.profile.user_score)}
-                  </span>
+                  This week <WeeklyScore score={state.profile.weekly_score} className="font-medium" />
                 </span>
               </p>
               <p className="flex items-center gap-2">

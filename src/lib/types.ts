@@ -12,7 +12,8 @@ export type Profile = {
   location_updated_at: string | null;
   avatar_path: string | null; // path in the `avatars` bucket
   is_banned: boolean; // active ban (details are admin-only)
-  user_score: number; // Weldrank score: sum of this user's weld scores (may be negative)
+  user_score: number; // cumulative score: sum of weekly scores from finished weeks (may be negative)
+  weekly_score: number; // this week's score: sum of this user's current weld scores (may be negative)
 };
 
 /** Row of the public `weld_feed` view (welds joined with author + top comment). */
@@ -39,9 +40,9 @@ export type WeldWithMeta = {
   source_url: string | null;
   source_license: string | null;
   author_avatar_path: string | null;
-  /** Author's Weldrank score (sum of their weld scores). */
+  /** Author's cumulative score (sum of their finished weeks). */
   author_score: number;
-  /** Top comment author's Weldrank score; null when there is no top comment. */
+  /** Top comment author's cumulative score; null when there is no top comment. */
   top_comment_author_score: number | null;
 };
 
@@ -56,7 +57,7 @@ export type CommentWithMeta = {
   created_at: string;
   weld_title: string;
   author_avatar_path: string | null;
-  author_score: number; // author's Weldrank score
+  author_score: number; // author's cumulative score
 };
 
 export type CommentVoteValue = -1 | 0 | 1;
@@ -121,7 +122,7 @@ export type ForumThread = {
   reply_count: number;
   recent_post_count: number; // posts (incl. opening post) in the last 48 h
   last_poster_username: string | null;
-  author_score: number; // thread author's Weldrank score
+  author_score: number; // thread author's cumulative score
   last_poster_score: number; // Weldrank score of last_poster_username (thread author if no replies)
 };
 
@@ -134,5 +135,5 @@ export type ForumPost = {
   author_avatar_path: string | null;
   body: string;
   created_at: string;
-  author_score: number; // author's Weldrank score
+  author_score: number; // author's cumulative score
 };

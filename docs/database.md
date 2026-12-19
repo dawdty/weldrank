@@ -94,3 +94,17 @@ Errors on insert:
 | `not_authenticated` | 28000 | No user id (normally RLS blocks anon first with 42501) |
 | (FK violation) | 23503 | Unknown `category_slug` or deleted thread |
 | `unsupported Unicode escape sequence` | 22P05 | Body contained `\u0000` (Postgres text cannot hold NUL) |
+
+## Weekly reset
+
+Migration `20261223000000_weekly_rankings.sql`. Each week ends **Saturday 23:59 America/New_York** (`weekly_reset_state.ends_at`, read by the /rankings countdown). pg_cron job `weldrank-weekly-reset` runs `run_weekly_reset()` every minute; once `ends_at` has passed it:
+
+1. records each user's weekly score (sum of rounded weld scores) in `weekly_results` and adds it to `profiles.cumulative_score` (negative weeks subtract);
+2. queues every weld image in `storage_purge_queue` and deletes all welds (cascades to votes, comments, comment_votes);
+3. moves `ends_at` to the next Saturday 23:59 New York time.
+
+The Vercel cron `/api/cron/purge-storage` (Sundays 06:00 UTC, needs `CRON_SECRET`) deletes the queued images from the `welds` bucket.
+
+Scores: every `*_score` next to a handle in the views (`public_profiles.user_score`, `weld_feed.author_score`, …) is the **cumulative** score. The live weekly score is `public_profiles.weekly_score`, `user_leaderboard.user_score` and `user_score(uuid)`.
+
+The upload gate (`get_vote_progress`) uses `profiles.vote_count`, which survives resets, plus unclaimed anonymous votes. Accounts that existed before this migration have `profiles.upload_unlocked = true` and skip the gate; newer accounts cast 10 votes once.

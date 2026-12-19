@@ -276,14 +276,28 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"avatar_updated_at": string | null,"ban_reason": string | null,"banned_at": string | null,"banned_by": string | null,"banned_until": string | null,"created_at": string,"id": string,"location_city": string | null,"location_country": string | null,"location_ip_hash": string | null,"location_lat": number | null,"location_lon": number | null,"location_region": string | null,"location_updated_at": string | null,"username": string,"vote_count": number
+                    "avatar_path": string | null,"avatar_updated_at": string | null,"ban_reason": string | null,"banned_at": string | null,"banned_by": string | null,"banned_until": string | null,"created_at": string,"cumulative_score": number,"id": string,"location_city": string | null,"location_country": string | null,"location_ip_hash": string | null,"location_lat": number | null,"location_lon": number | null,"location_region": string | null,"location_updated_at": string | null,"upload_unlocked": boolean,"username": string,"vote_count": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"avatar_updated_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"banned_until"?: string | null,"created_at"?: string,"id": string,"location_city"?: string | null,"location_country"?: string | null,"location_ip_hash"?: string | null,"location_lat"?: number | null,"location_lon"?: number | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username": string,"vote_count"?: number
+                    "avatar_path"?: string | null,"avatar_updated_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"banned_until"?: string | null,"created_at"?: string,"cumulative_score"?: number,"id": string,"location_city"?: string | null,"location_country"?: string | null,"location_ip_hash"?: string | null,"location_lat"?: number | null,"location_lon"?: number | null,"location_region"?: string | null,"location_updated_at"?: string | null,"upload_unlocked"?: boolean,"username": string,"vote_count"?: number
                   }
                   Update: {
-                    "avatar_path"?: string | null,"avatar_updated_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"banned_until"?: string | null,"created_at"?: string,"id"?: string,"location_city"?: string | null,"location_country"?: string | null,"location_ip_hash"?: string | null,"location_lat"?: number | null,"location_lon"?: number | null,"location_region"?: string | null,"location_updated_at"?: string | null,"username"?: string,"vote_count"?: number
+                    "avatar_path"?: string | null,"avatar_updated_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"banned_until"?: string | null,"created_at"?: string,"cumulative_score"?: number,"id"?: string,"location_city"?: string | null,"location_country"?: string | null,"location_ip_hash"?: string | null,"location_lat"?: number | null,"location_lon"?: number | null,"location_region"?: string | null,"location_updated_at"?: string | null,"upload_unlocked"?: boolean,"username"?: string,"vote_count"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"storage_purge_queue": {
+                  Row: {
+                    "bucket": string,"path": string,"queued_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"path": string,"queued_at"?: string
+                  }
+                  Update: {
+                    "bucket"?: string,"path"?: string,"queued_at"?: string
                   }
                   Relationships: [
                     
@@ -358,6 +372,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"weekly_reset_state": {
+                  Row: {
+                    "ends_at": string,"id": boolean,"last_reset_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ends_at": string,"id"?: boolean,"last_reset_at"?: string | null
+                  }
+                  Update: {
+                    "ends_at"?: string,"id"?: boolean,"last_reset_at"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"weekly_results": {
+                  Row: {
+                    "user_id": string,"week_ending": string,"weekly_score": number,"weld_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "user_id": string,"week_ending": string,"weekly_score": number,"weld_count": number
+                  }
+                  Update: {
+                    "user_id"?: string,"week_ending"?: string,"weekly_score"?: number,"weld_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "weekly_results_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "weekly_results_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "weekly_results_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"welds": {
                   Row: {
                     "bytes": number | null,"created_at": string,"height": number | null,"id": string,"image_path": string,"losses": number,"score": number,"source_credit": string | null,"source_license": string | null,"source_url": string | null,"tags": (string)[],"title": string,"user_id": string,"weld_confidence": number | null,"width": number | null,"wins": number
@@ -395,7 +455,7 @@ isOneToOne: false
           Views: {
             "comment_feed": {
                   Row: {
-                    "author_avatar_path": string | null,"author_score": number | null,"body": string,"created_at": string,"id": string,"score": number,"user_id": string,"username": string,"weld_id": string,"weld_title": string
+                    "author_avatar_path": string | null,"author_score": number,"body": string,"created_at": string,"id": string,"score": number,"user_id": string,"username": string,"weld_id": string,"weld_title": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -441,7 +501,7 @@ isOneToOne: false
                   ]
                 },"forum_post_feed": {
                   Row: {
-                    "author_avatar_path": string | null,"author_score": number | null,"body": string,"created_at": string,"id": string,"thread_id": string,"user_id": string,"username": string | null
+                    "author_avatar_path": string | null,"author_score": number,"body": string,"created_at": string,"id": string,"thread_id": string,"user_id": string,"username": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -479,7 +539,7 @@ isOneToOne: false
                   ]
                 },"forum_thread_feed": {
                   Row: {
-                    "author_avatar_path": string | null,"author_score": number | null,"body": string,"category_name": string,"category_slug": string,"created_at": string,"id": string,"last_post_at": string,"last_poster_score": number | null,"last_poster_username": string | null,"recent_post_count": number | null,"reply_count": number,"title": string,"user_id": string,"username": string | null
+                    "author_avatar_path": string | null,"author_score": number,"body": string,"category_name": string,"category_slug": string,"created_at": string,"id": string,"last_post_at": string,"last_poster_score": number | null,"last_poster_username": string | null,"recent_post_count": number | null,"reply_count": number,"title": string,"user_id": string,"username": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -517,21 +577,21 @@ isOneToOne: false
                   ]
                 },"public_profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"id": string,"is_banned": boolean | null,"location_city": string | null,"location_country": string | null,"location_region": string | null,"location_updated_at": string | null,"user_score": number | null,"username": string,"vote_count": number
+                    "avatar_path": string | null,"created_at": string,"id": string,"is_banned": boolean | null,"location_city": string | null,"location_country": string | null,"location_region": string | null,"location_updated_at": string | null,"user_score": number,"username": string,"vote_count": number,"weekly_score": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "avatar_path"?: string | null,"created_at"?: string | null,"id"?: string | null,"is_banned"?: never,"location_city"?: string | null,"location_country"?: string | null,"location_region"?: string | null,"location_updated_at"?: string | null,"user_score"?: never,"username"?: string | null,"vote_count"?: number | null
+                           "avatar_path"?: string | null,"created_at"?: string | null,"id"?: string | null,"is_banned"?: never,"location_city"?: string | null,"location_country"?: string | null,"location_region"?: string | null,"location_updated_at"?: string | null,"user_score"?: number | null,"username"?: string | null,"vote_count"?: number | null,"weekly_score"?: never
                          }
                         Update: {
-                           "avatar_path"?: string | null,"created_at"?: string | null,"id"?: string | null,"is_banned"?: never,"location_city"?: string | null,"location_country"?: string | null,"location_region"?: string | null,"location_updated_at"?: string | null,"user_score"?: never,"username"?: string | null,"vote_count"?: number | null
+                           "avatar_path"?: string | null,"created_at"?: string | null,"id"?: string | null,"is_banned"?: never,"location_city"?: string | null,"location_country"?: string | null,"location_region"?: string | null,"location_updated_at"?: string | null,"user_score"?: number | null,"username"?: string | null,"vote_count"?: number | null,"weekly_score"?: never
                          }
                         Relationships: [
                     
                   ]
                 },"user_leaderboard": {
                   Row: {
-                    "avatar_path": string | null,"best_score": number | null,"id": string,"rank": number | null,"user_score": number | null,"username": string,"weld_count": number | null
+                    "avatar_path": string | null,"best_score": number | null,"cumulative_score": number,"id": string,"rank": number | null,"user_score": number | null,"username": string,"weld_count": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -539,7 +599,7 @@ isOneToOne: false
                   ]
                 },"weld_feed": {
                   Row: {
-                    "author_avatar_path": string | null,"author_score": number | null,"comment_count": number | null,"created_at": string,"height": number | null,"id": string,"image_path": string,"losses": number,"score": number,"source_credit": string | null,"source_license": string | null,"source_url": string | null,"tags": (string)[],"title": string,"top_comment_author_score": number | null,"top_comment_body": string | null,"top_comment_score": number | null,"top_comment_username": string | null,"user_id": string,"username": string,"weld_confidence": number | null,"width": number | null,"wins": number
+                    "author_avatar_path": string | null,"author_score": number,"comment_count": number | null,"created_at": string,"height": number | null,"id": string,"image_path": string,"losses": number,"score": number,"source_credit": string | null,"source_license": string | null,"source_url": string | null,"tags": (string)[],"title": string,"top_comment_author_score": number | null,"top_comment_body": string | null,"top_comment_score": number | null,"top_comment_username": string | null,"user_id": string,"username": string,"weld_confidence": number | null,"width": number | null,"wins": number
                   }
                   ComputedFields: never
                   Relationships: [
@@ -612,7 +672,7 @@ isOneToOne: false
 "forum_hot_threads":
 { Args: { "p_hours"?: number,"p_limit"?: number }; Returns: {
               "author_avatar_path": string | null,
-"author_score": number | null,
+"author_score": number,
 "body": string,
 "category_name": string,
 "category_slug": string,
@@ -636,7 +696,7 @@ isOneToOne: false
 "get_matchup":
 { Args: { "p_exclude"?: (string)[] }; Returns: {
               "author_avatar_path": string | null,
-"author_score": number | null,
+"author_score": number,
 "comment_count": number | null,
 "created_at": string,
 "height": number | null,
@@ -673,6 +733,12 @@ isOneToOne: false
                            },
 "is_banned":
 { Args: { "p_uid"?: string }; Returns: boolean
+                           },
+"next_week_end":
+{ Args: { "p_after": string }; Returns: string
+                           },
+"run_weekly_reset":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "set_profile_location":
 { Args: { "p_city": string,"p_country": string,"p_ip_hash": string,"p_lat": number,"p_lon": number,"p_region": string,"p_user": string }; Returns: undefined

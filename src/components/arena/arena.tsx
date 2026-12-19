@@ -217,19 +217,10 @@ export function Arena({ initialPair, initialEmpty, signedIn, initialVoteCount }:
           `“${loser.title}” is now ${formatScore(loser_score)}.`,
       );
 
-      // Keep queued copies of these welds (and their authors' Weldrank scores) in sync.
-      const authorDelta = (userId: string) =>
-        (userId === winner.user_id ? winner_score - winner.score : 0) +
-        (userId === loser.user_id ? loser_score - loser.score : 0);
-      const patch = (w: WeldWithMeta): WeldWithMeta => {
-        const d = authorDelta(w.user_id);
-        const next = d ? { ...w, author_score: w.author_score + d } : w;
-        return w.id === winner.id
-          ? { ...next, score: winner_score }
-          : w.id === loser.id
-            ? { ...next, score: loser_score }
-            : next;
-      };
+      // Keep queued copies of these welds in sync. Author scores shown are cumulative (finished
+      // weeks only), so a vote never changes them.
+      const patch = (w: WeldWithMeta): WeldWithMeta =>
+        w.id === winner.id ? { ...w, score: winner_score } : w.id === loser.id ? { ...w, score: loser_score } : w;
       queueRef.current = queueRef.current.map((p): Pair => [patch(p[0]), patch(p[1])]);
 
       const countUp = (id: string, from: number, to: number) => {
