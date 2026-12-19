@@ -15,6 +15,7 @@ import {
 } from "@/lib/types";
 import { reencodeWeldImage, ReencodeError } from "@/app/upload/_lib/reencode";
 import { autoWeldTitle } from "@/app/upload/_lib/auto-title";
+import { DUPLICATE_MAX_DISTANCE, imageDHash } from "@/lib/image-hash";
 
 export const maxDuration = 60;
 
@@ -109,11 +110,35 @@ export async function POST(request: NextRequest) {
     return err(400, "We couldn't process that image.");
   }
 
-  // 6. SigLIP verdict. No verdict means no upload.
+  // 6. Duplicate guard: claim the image's perceptual hash (atomic in the database). Any
+  // failure from here on releases the claim so the user can retry the same photo.
+  let claimId: number;
+  try {
+    const { data: claim, error: claimError } = await admin.rpc("claim_weld_image_hash", {
+      p_user: user.id,
+      p_hash: await imageDHash(image.buffer),
+      p_max_distance: DUPLICATE_MAX_DISTANCE,
+    });
+    if (claimError) throw claimError;
+    if (claim == null) {
+      return err(409, "This image has already been uploaded to WeldRank. Post a photo of a different weld.");
+    }
+    claimId = Number(claim);
+  } catch (e) {
+    console.error("[api/welds] image hash claim failed", e);
+    return err(500, "Couldn't check whether this image was already posted. Try again.");
+  }
+  const releaseClaim = async () => {
+    const { error } = await admin.from("weld_image_hashes").delete().eq("id", claimId);
+    if (error) console.error("[api/welds] releasing image hash failed", claimId, error.message);
+  };
+
+  // 7. SigLIP verdict. No verdict means no upload.
   let verdict: SiglipResult;
   try {
     verdict = await classifyWeld(image.buffer);
   } catch (e) {
+    await releaseClaim();
     if (e instanceof SiglipError && e.kind === "rejected_input") {
       return err(400, "The weld checker couldn't read that image. Try a different photo.");
     }
@@ -123,6 +148,7 @@ export async function POST(request: NextRequest) {
 
   // Defence in depth: enforce the cutoff here too, in case the service runs with a lower threshold.
   if (!verdict.is_weld || verdict.weld_confidence < WELD_MIN_CONFIDENCE) {
+    await releaseClaim();
     return err(
       422,
       "Our checker isn't sure this is a weld. Try a clear close-up of the weld bead or joint, in good light and filling most of the frame.",
@@ -134,7 +160,7 @@ export async function POST(request: NextRequest) {
   const tags = verdict.tags.map((t) => t.label);
   const finalTitle = title.data ?? autoWeldTitle(tags);
 
-  // 7. Store + insert (service role: users have no insert policy on welds)
+  // 8. Store + insert (service role: users have no insert policy on welds)
   const weldId = crypto.randomUUID();
   const imagePath = `${user.id}/${weldId}.webp`;
 
@@ -144,6 +170,7 @@ export async function POST(request: NextRequest) {
     upsert: false,
   });
   if (uploadError) {
+    await releaseClaim();
     console.error("[api/welds] storage upload failed", uploadError);
     return err(500, "Couldn't save your image. Try again.");
   }
@@ -162,10 +189,15 @@ export async function POST(request: NextRequest) {
   if (insertError) {
     console.error("[api/welds] insert failed", insertError);
     await admin.storage.from(WELD_BUCKET).remove([imagePath]);
+    await releaseClaim();
     return err(500, "Couldn't save your weld. Try again.");
   }
 
-  // 8. Read back the public representation
+  // Link the hash to its weld (lets the owner's delete free it).
+  const { error: linkError } = await admin.from("weld_image_hashes").update({ weld_id: weldId }).eq("id", claimId);
+  if (linkError) console.error("[api/welds] linking image hash failed", claimId, linkError.message);
+
+  // 9. Read back the public representation
   const { data: weld } = await admin.from("weld_feed").select("*").eq("id", weldId).maybeSingle<WeldWithMeta>();
   if (weld) return NextResponse.json({ weld }, { status: 201 });
 

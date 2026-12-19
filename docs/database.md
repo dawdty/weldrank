@@ -108,3 +108,7 @@ The Vercel cron `/api/cron/purge-storage` (Sundays 06:00 UTC, needs `CRON_SECRET
 Scores: the score next to a handle in the feed views (`weld_feed.author_score`, `comment_feed.author_score`, forum `author_score` / `last_poster_score`) is the **weekly** score (migration `20261224000000`). `public_profiles.user_score` is the cumulative score and `public_profiles.weekly_score` the weekly one; `user_leaderboard.user_score` is weekly and `.cumulative_score` cumulative.
 
 The upload gate (`get_vote_progress`) uses `profiles.vote_count`, which survives resets, plus unclaimed anonymous votes. Accounts that existed before this migration have `profiles.upload_unlocked = true` and skip the gate; newer accounts cast 10 votes once.
+
+## Duplicate images
+
+Migration `20261226000000_weld_image_hashes.sql`. `POST /api/welds` computes a 256-bit perceptual hash (`src/lib/image-hash.ts`, dHash on the re-encoded image) and calls `claim_weld_image_hash(p_user, p_hash, p_max_distance = 20)` before classifying. The RPC returns null (→ 409) when any stored hash is within 20 bits. Different welds sit ≥ 98 bits apart; re-saved, resized or recompressed copies of one photo sit within ~10. Hashes in `weld_image_hashes` outlive their weld (weekly reset, admin deletes), so a photo can't be reposted later. Only the owner deleting their own weld frees its hash.
