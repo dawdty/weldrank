@@ -62,7 +62,7 @@ export async function getUserBadges(userId: string): Promise<WeeklyBadge[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("badges")
-    .select("id, kind, place, week_number, week_ending, score, weld_title")
+    .select("id, uid, kind, place, week_number, week_ending, score, weld_title")
     .eq("user_id", userId)
     .order("week_ending", { ascending: false })
     .order("kind", { ascending: false })

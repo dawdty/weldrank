@@ -1,8 +1,10 @@
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { cn } from "@/lib/utils";
 
 /** Row of the public `badges` table (supabase/migrations/20261227000000_badges.sql). */
 export type WeeklyBadge = {
   id: number;
+  uid: string; // handle for the admin Remove action
   kind: "top_welder" | "best_weld";
   place: 1 | 2 | 3;
   week_number: number;
@@ -48,7 +50,7 @@ const MATTE = {
 function TopWelderBadge({ badge }: { badge: WeeklyBadge }) {
   const c = SHINE[badge.place];
   return (
-    <li
+    <span
       className="badge-shine inline-flex items-center gap-2 rounded-full py-1 pr-3 pl-1"
       style={{ background: c.bg, boxShadow: c.shadow, color: c.ink }}
       title={`#${badge.place} welder of week ${badge.week_number} (weekly score ${badge.score})`}
@@ -70,14 +72,14 @@ function TopWelderBadge({ badge }: { badge: WeeklyBadge }) {
       <span className="font-heading text-[13px] font-bold whitespace-nowrap">
         #{badge.place} Welder · Week {badge.week_number}
       </span>
-    </li>
+    </span>
   );
 }
 
 function BestWeldBadge({ badge }: { badge: WeeklyBadge }) {
   const c = MATTE[badge.place];
   return (
-    <li
+    <span
       className="inline-flex items-center gap-2 rounded-lg border py-1 pr-3 pl-1"
       style={{ background: c.bg, borderColor: c.border, color: c.ink }}
       title={`${PLACE_NAME[badge.place]} best weld of week ${badge.week_number}${badge.weld_title ? `: “${badge.weld_title}”` : ""} (${badge.score} pts)`}
@@ -96,18 +98,32 @@ function BestWeldBadge({ badge }: { badge: WeeklyBadge }) {
         Best Weld (Week {badge.week_number})
         <span className="sr-only">, {PLACE_NAME[badge.place]} place</span>
       </span>
-    </li>
+    </span>
   );
 }
 
-/** Profile badge row, newest week first; top-welder badges before best-weld ones within a week. */
-export function ProfileBadges({ badges, className }: { badges: WeeklyBadge[]; className?: string }) {
+/**
+ * Profile badge row, newest week first; top-welder badges before best-weld ones within a week.
+ * `canRemove` (viewer is an admin) adds a small × after each badge.
+ */
+export function ProfileBadges({
+  badges,
+  canRemove = false,
+  className,
+}: {
+  badges: WeeklyBadge[];
+  canRemove?: boolean;
+  className?: string;
+}) {
   if (badges.length === 0) return null;
   return (
     <ul aria-label="Badges" className={cn("flex flex-wrap items-center gap-2", className)}>
-      {badges.map((b) =>
-        b.kind === "top_welder" ? <TopWelderBadge key={b.id} badge={b} /> : <BestWeldBadge key={b.id} badge={b} />,
-      )}
+      {badges.map((b) => (
+        <li key={b.id} className="inline-flex items-center gap-0.5">
+          {b.kind === "top_welder" ? <TopWelderBadge badge={b} /> : <BestWeldBadge badge={b} />}
+          {canRemove && <AdminDeleteButton type="badge" id={b.uid} compact />}
+        </li>
+      ))}
     </ul>
   );
 }

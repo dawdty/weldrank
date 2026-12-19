@@ -24,6 +24,7 @@ export function ProfileHeader({
   isAdmin = false,
   canModerate = false,
   badges = [],
+  canRemoveBadges = false,
 }: {
   profile: Profile;
   weldCount: number;
@@ -35,6 +36,8 @@ export function ProfileHeader({
   canModerate?: boolean;
   /** Weekly awards, newest first. */
   badges?: WeeklyBadge[];
+  /** Viewer is an admin: show a Remove × on each badge. */
+  canRemoveBadges?: boolean;
 }) {
   const location = formatLocation(profile);
   const days = accountAgeDays(profile.created_at);
@@ -79,7 +82,7 @@ export function ProfileHeader({
               {isAdmin && <AdminBadge />}
               {profile.is_banned && <BannedBadge />}
             </div>
-            <ProfileBadges badges={badges} className="py-1" />
+            <ProfileBadges badges={badges} canRemove={canRemoveBadges} className="py-1" />
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin aria-hidden className="size-4 text-primary" />
               <span className="sr-only">Location: </span>

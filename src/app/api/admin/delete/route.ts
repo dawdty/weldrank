@@ -4,7 +4,7 @@ import { WELD_BUCKET } from "@/lib/types";
 import { REASON_MAX, json, readAdminRequest, rpcErrorResponse } from "../_lib/admin-route";
 
 const bodySchema = z.object({
-  type: z.enum(["weld", "comment", "forum_thread", "forum_post"]),
+  type: z.enum(["weld", "comment", "forum_thread", "forum_post", "badge"]),
   id: z.uuid(),
   reason: z
     .string()
@@ -20,6 +20,7 @@ const RPC = {
   comment: { fn: "admin_delete_comment", arg: "p_comment" },
   forum_thread: { fn: "admin_delete_forum_thread", arg: "p_thread" },
   forum_post: { fn: "admin_delete_forum_post", arg: "p_post" },
+  badge: { fn: "admin_delete_badge", arg: "p_badge" },
 } as const;
 
 /**

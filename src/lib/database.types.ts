@@ -40,14 +40,14 @@ export type Database = {
                   ]
                 },"badges": {
                   Row: {
-                    "awarded_at": string,"id": number,"kind": string,"place": number,"score": number,"user_id": string,"week_ending": string,"week_number": number,"weld_id": string | null,"weld_title": string | null
+                    "awarded_at": string,"id": number,"kind": string,"place": number,"score": number,"uid": string,"user_id": string,"week_ending": string,"week_number": number,"weld_id": string | null,"weld_title": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "awarded_at"?: string,"id"?: never,"kind": string,"place": number,"score": number,"user_id": string,"week_ending": string,"week_number": number,"weld_id"?: string | null,"weld_title"?: string | null
+                    "awarded_at"?: string,"id"?: never,"kind": string,"place": number,"score": number,"uid"?: string,"user_id": string,"week_ending": string,"week_number": number,"weld_id"?: string | null,"weld_title"?: string | null
                   }
                   Update: {
-                    "awarded_at"?: string,"id"?: never,"kind"?: string,"place"?: number,"score"?: number,"user_id"?: string,"week_ending"?: string,"week_number"?: number,"weld_id"?: string | null,"weld_title"?: string | null
+                    "awarded_at"?: string,"id"?: never,"kind"?: string,"place"?: number,"score"?: number,"uid"?: string,"user_id"?: string,"week_ending"?: string,"week_number"?: number,"weld_id"?: string | null,"weld_title"?: string | null
                   }
                   Relationships: [
                     {
@@ -707,6 +707,9 @@ isOneToOne: false
                            },
 "admin_clean_reason":
 { Args: { "p": string }; Returns: string
+                           },
+"admin_delete_badge":
+{ Args: { "p_badge": string,"p_reason"?: string }; Returns: undefined
                            },
 "admin_delete_comment":
 { Args: { "p_comment": string,"p_reason"?: string }; Returns: undefined

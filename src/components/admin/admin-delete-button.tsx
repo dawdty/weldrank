@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, ShieldAlert } from "lucide-react";
+import { Loader2, ShieldAlert, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,13 +18,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { adminErrorMessage, useAdminRequest } from "./use-admin-request";
 
-export type AdminDeleteType = "weld" | "comment" | "forum_thread" | "forum_post";
+export type AdminDeleteType = "weld" | "comment" | "forum_thread" | "forum_post" | "badge";
 
 const NOUN: Record<AdminDeleteType, string> = {
   weld: "weld",
   comment: "comment",
   forum_thread: "thread",
   forum_post: "reply",
+  badge: "badge",
 };
 
 const REASON_MAX = 500;
@@ -40,6 +41,7 @@ export function AdminDeleteButton({
   onDeleted,
   redirectTo,
   className,
+  compact = false,
 }: {
   type: AdminDeleteType;
   id: string;
@@ -48,6 +50,8 @@ export function AdminDeleteButton({
   /** Navigate here after deleting (server components can't pass onDeleted). */
   redirectTo?: string;
   className?: string;
+  /** Small round × instead of "Remove" (e.g. next to a profile badge). */
+  compact?: boolean;
 }) {
   const router = useRouter();
   const fieldId = useId();
@@ -89,9 +93,9 @@ export function AdminDeleteButton({
     <>
       <Button
         type="button"
-        size="xs"
+        size={compact ? "icon-xs" : "xs"}
         variant="ghost"
-        className={cn("text-muted-foreground hover:text-destructive", className)}
+        className={cn("text-muted-foreground hover:text-destructive", compact && "size-5 rounded-full", className)}
         onClick={(e) => {
           e.stopPropagation();
           setOpen(true);
@@ -100,8 +104,14 @@ export function AdminDeleteButton({
         aria-label={`Remove ${noun} (admin)`}
         title={`Remove ${noun} (admin)`}
       >
-        <ShieldAlert aria-hidden />
-        <span className="hidden sm:inline">Remove</span>
+        {compact ? (
+          <X aria-hidden />
+        ) : (
+          <>
+            <ShieldAlert aria-hidden />
+            <span className="hidden sm:inline">Remove</span>
+          </>
+        )}
       </Button>
 
       <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
@@ -118,7 +128,7 @@ export function AdminDeleteButton({
               <DialogDescription>
                 Admin action. The {noun}
                 {type === "forum_thread" ? " and all its replies are" : type === "weld" ? ", its image and its comments are" : " is"}{" "}
-                deleted permanently. This is recorded in the audit log.
+                {type === "badge" ? "taken off this profile permanently." : "deleted permanently."} This is recorded in the audit log.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-2">

@@ -54,6 +54,7 @@ export default async function ProfilePage({ params }: Props) {
         isAdmin={profileIsAdmin}
         canModerate={canModerate}
         badges={badges}
+        canRemoveBadges={viewerAdmin !== null}
       />
 
       <ProfileTabs
