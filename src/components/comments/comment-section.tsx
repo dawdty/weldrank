@@ -264,9 +264,44 @@ function CommentItem({
           </time>
         </div>
         <p className="mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap">{comment.body}</p>
-        {isOwner && (
-          <div className="mt-1 flex items-center gap-1">
-            {confirming ? (
+        <div className="mt-1 -ml-1.5 flex flex-wrap items-center gap-1">
+          <div className="flex items-center gap-0.5" role="group" aria-label="Comment score">
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label="Thumbs up"
+              aria-pressed={myVote === 1}
+              onClick={() => onVote(comment, 1)}
+              className={cn(myVote === 1 && "bg-primary/15 text-primary hover:bg-primary/25 hover:text-primary")}
+            >
+              <ThumbsUp className={cn(myVote === 1 && "fill-current")} aria-hidden />
+            </Button>
+            <span
+              aria-live="polite"
+              className={cn(
+                "min-w-6 text-center font-mono text-xs tabular-nums",
+                comment.score > 0 && "text-primary",
+                comment.score < 0 && "text-destructive",
+                comment.score === 0 && "text-muted-foreground",
+              )}
+            >
+              {formatScore(comment.score)}
+            </span>
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label="Thumbs down"
+              aria-pressed={myVote === -1}
+              onClick={() => onVote(comment, -1)}
+              className={cn(
+                myVote === -1 && "bg-destructive/15 text-destructive hover:bg-destructive/25 hover:text-destructive",
+              )}
+            >
+              <ThumbsDown className={cn(myVote === -1 && "fill-current")} aria-hidden />
+            </Button>
+          </div>
+          {isOwner &&
+            (confirming ? (
               <>
                 <span className="text-xs text-muted-foreground">Delete?</span>
                 <Button size="xs" variant="destructive" onClick={() => onDelete(comment)}>
@@ -280,55 +315,17 @@ function CommentItem({
               <Button
                 size="xs"
                 variant="ghost"
-                className="-ml-2 text-muted-foreground hover:text-destructive"
+                className="text-muted-foreground hover:text-destructive"
                 onClick={() => setConfirming(true)}
               >
                 <Trash2 aria-hidden />
                 Delete
               </Button>
-            )}
-          </div>
-        )}
-        {isAdmin && !isOwner && (
-          <div className="mt-1">
-            <AdminDeleteButton type="comment" id={comment.id} onDeleted={() => onAdminRemoved(comment.id)} className="-ml-2" />
-          </div>
-        )}
-      </div>
-      <div className="flex shrink-0 flex-col items-center gap-0.5" role="group" aria-label="Comment score">
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          aria-label="Thumbs up"
-          aria-pressed={myVote === 1}
-          onClick={() => onVote(comment, 1)}
-          className={cn(myVote === 1 && "bg-primary/15 text-primary hover:bg-primary/25 hover:text-primary")}
-        >
-          <ThumbsUp className={cn(myVote === 1 && "fill-current")} aria-hidden />
-        </Button>
-        <span
-          aria-live="polite"
-          className={cn(
-            "min-w-6 text-center font-mono text-xs tabular-nums",
-            comment.score > 0 && "text-primary",
-            comment.score < 0 && "text-destructive",
-            comment.score === 0 && "text-muted-foreground",
+            ))}
+          {isAdmin && !isOwner && (
+            <AdminDeleteButton type="comment" id={comment.id} onDeleted={() => onAdminRemoved(comment.id)} />
           )}
-        >
-          {formatScore(comment.score)}
-        </span>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          aria-label="Thumbs down"
-          aria-pressed={myVote === -1}
-          onClick={() => onVote(comment, -1)}
-          className={cn(
-            myVote === -1 && "bg-destructive/15 text-destructive hover:bg-destructive/25 hover:text-destructive",
-          )}
-        >
-          <ThumbsDown className={cn(myVote === -1 && "fill-current")} aria-hidden />
-        </Button>
+        </div>
       </div>
     </article>
   );
