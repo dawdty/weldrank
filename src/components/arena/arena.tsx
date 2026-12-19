@@ -308,7 +308,7 @@ export function Arena({ initialPair, initialEmpty, signedIn, initialVoteCount }:
           ref={sectionRef}
           aria-label="Weld matchup"
           aria-busy={status === "voting"}
-          className="flex flex-col gap-3 sm:gap-4"
+          className="flex flex-col gap-3 sm:gap-6 md:gap-8"
         >
           {/*
             Phones (< sm): the two cards stack vertically, each image capped so both fit one screen.
@@ -360,7 +360,7 @@ export function Arena({ initialPair, initialEmpty, signedIn, initialVoteCount }:
                       className="h-full"
                     />
                     <ScoreDelta delta={result ? (result.deltas[weld.id] ?? null) : null} reduce={reduce} />
-                    <p className="mt-2 hidden items-center justify-center gap-1.5 text-xs text-muted-foreground md:flex">
+                    <p className="mt-4 hidden items-center justify-center gap-1.5 text-xs text-muted-foreground md:flex">
                       <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">
                         {side === 0 ? "←" : "→"}
                       </kbd>

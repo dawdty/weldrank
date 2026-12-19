@@ -10,8 +10,12 @@ const oxanium = Oxanium({ variable: "--font-oxanium", subsets: ["latin"] });
 const firaCode = Fira_Code({ variable: "--font-fira-code", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "WeldRank",
-  description: "Pick the better weld. Climb the rankings.",
+  metadataBase: new URL("https://www.weldrank.xyz"),
+  title: "WeldRank · Head-to-head weld rankings",
+  description:
+    "Vote on which of two real weld photos is better, upload your own MIG, TIG and stick welds, and climb the weekly WeldRank leaderboard.",
+  applicationName: "WeldRank",
+  openGraph: { siteName: "WeldRank", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

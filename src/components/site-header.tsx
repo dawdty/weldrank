@@ -9,6 +9,7 @@ const NAV = [
   { href: "/rankings", label: "Rankings" },
   { href: "/discuss", label: "Discuss" },
   { href: "/upload", label: "Upload" },
+  { href: "/about", label: "About" },
 ];
 
 export function SiteHeader() {
