@@ -22,7 +22,7 @@ export function AuthShell({
       />
       <Card className="w-full max-w-sm shadow-lg">
         <CardHeader className="text-center">
-          <Link href="/" className="mx-auto mb-2 flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary" aria-label="Weldrank home">
+          <Link href="/" className="mx-auto mb-2 flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary" aria-label="WeldRank home">
             <Flame className="size-5" />
           </Link>
           <CardTitle className="text-xl font-semibold tracking-tight">{title}</CardTitle>

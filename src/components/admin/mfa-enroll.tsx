@@ -66,7 +66,7 @@ export function MfaEnroll() {
     }
     const { data, error: enrollError } = await supabase.auth.mfa.enroll({
       factorType: "totp",
-      friendlyName: `Weldrank admin ${new Date().toISOString().slice(0, 16)}`,
+      friendlyName: `WeldRank admin ${new Date().toISOString().slice(0, 16)}`,
     });
     setBusy(false);
     if (enrollError || !data) {

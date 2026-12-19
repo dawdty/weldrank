@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { AUDIT_LIMIT, getAdminDashboard, type AdminAction } from "./data";
 
 export const metadata: Metadata = {
-  title: "Admin · Weldrank",
+  title: "Admin · WeldRank",
   robots: { index: false, follow: false },
 };
 
@@ -149,7 +149,7 @@ function detailSummary(a: AdminAction): string | null {
   }
 }
 
-/** Weldrank score badge for a user id, when known. */
+/** WeldRank score badge for a user id, when known. */
 function ScoreFor({ id, scores, className }: { id: string; scores: Map<string, number>; className?: string }) {
   const score = scores.get(id);
   return score == null ? null : <UserScore score={score} className={className} />;

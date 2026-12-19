@@ -8,8 +8,8 @@ import { getCategories } from "../data";
 import { NewThreadSkeleton } from "../skeletons";
 
 export const metadata: Metadata = {
-  title: "New thread · Discuss · Weldrank",
-  description: "Start a new discussion on Weldrank.",
+  title: "New thread · Discuss · WeldRank",
+  description: "Start a new discussion on WeldRank.",
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

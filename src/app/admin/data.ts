@@ -61,7 +61,7 @@ export async function getAdminDashboard(supabase: SupabaseClient) {
     if (b.banned_by) ids.add(b.banned_by);
   }
   const usernames = new Map<string, string>();
-  /** Weldrank score (sum of weld scores) by user id, shown next to every handle. */
+  /** WeldRank score (sum of weld scores) by user id, shown next to every handle. */
   const scores = new Map<string, number>();
   if (ids.size > 0) {
     const { data: profiles } = await supabase

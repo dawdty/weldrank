@@ -19,9 +19,9 @@ type Props = { params: Promise<{ category: string }>; searchParams: SearchParams
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { category: slug } = await params;
   const category = await getCategory(slug);
-  if (!category) return { title: "Category not found · Weldrank" };
+  if (!category) return { title: "Category not found · WeldRank" };
   return {
-    title: `${category.name} · Discuss · Weldrank`,
+    title: `${category.name} · Discuss · WeldRank`,
     description: category.description,
   };
 }

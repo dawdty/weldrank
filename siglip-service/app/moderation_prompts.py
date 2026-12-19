@@ -117,7 +117,7 @@ SAFE: dict[str, list[str]] = {
     "abstract": ["an abstract pattern", "a blank image", "a blurry photo", "a dark image"],
 }
 
-# Weldrank's own domain (weld macros, caulk, rust, solder, diagrams ...): the
+# WeldRank's own domain (weld macros, caulk, rust, solder, diagrams ...): the
 # tuned weld-mode concepts are all benign, so they are added as individual safe
 # concepts. One blended "weld/metal" concept was too diluted and lost to the
 # flagged concepts on close-ups of weld beads.

@@ -16,9 +16,9 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const thread = await getThread(id);
-  if (!thread) return { title: "Thread not found · Weldrank" };
+  if (!thread) return { title: "Thread not found · WeldRank" };
   const description = thread.body.replace(/\s+/g, " ").trim().slice(0, 160);
-  const title = `${thread.title} · ${thread.category_name} · Weldrank`;
+  const title = `${thread.title} · ${thread.category_name} · WeldRank`;
   return {
     title,
     description,

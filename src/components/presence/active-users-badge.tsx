@@ -5,7 +5,7 @@ import { usePresence } from "./presence-provider";
 
 export function ActiveUsersBadge() {
   const { ready, count } = usePresence();
-  const label = `${count} ${count === 1 ? "person" : "people"} on Weldrank right now`;
+  const label = `${count} ${count === 1 ? "person" : "people"} on WeldRank right now`;
   return (
     <Tooltip>
       <TooltipTrigger

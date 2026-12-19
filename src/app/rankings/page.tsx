@@ -14,7 +14,7 @@ import { UserLeaderboard, UserLeaderboardSkeleton } from "./user-leaderboard";
 import { WeekCountdown } from "./week-countdown";
 
 export const metadata: Metadata = {
-  title: "Weekly Rankings · Weldrank",
+  title: "Weekly Rankings · WeldRank",
   description: "This week's welds and welders, ranked by head-to-head votes. Resets every Saturday night.",
 };
 

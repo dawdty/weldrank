@@ -10,7 +10,7 @@ import { getAdminViewer } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Admin security · Weldrank",
+  title: "Admin security · WeldRank",
   robots: { index: false, follow: false },
 };
 

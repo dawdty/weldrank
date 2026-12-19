@@ -58,7 +58,7 @@ export function UsernameLink({
   className?: string;
   /** Prefix with "@" (default true). */
   showAt?: boolean;
-  /** The user's Weldrank score (sum of their weld scores). When given, shown right after the handle. */
+  /** The user's WeldRank score (sum of their weld scores). When given, shown right after the handle. */
   score?: number | null;
   scoreClassName?: string;
 }) {

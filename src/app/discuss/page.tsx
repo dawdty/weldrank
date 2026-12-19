@@ -13,7 +13,7 @@ import { getCategories, getHotThreads, getLatestThreads } from "./data";
 import { DiscussIndexSkeleton } from "./skeletons";
 
 export const metadata: Metadata = {
-  title: "Discuss · Weldrank",
+  title: "Discuss · WeldRank",
   description: "Talk welding technique, gear, jobs, projects and certification with other welders.",
 };
 

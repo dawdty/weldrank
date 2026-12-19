@@ -12,8 +12,8 @@ import { safeNext } from "@/components/auth/validation";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export const metadata: Metadata = {
-  title: "Create account · Weldrank",
-  description: "Join Weldrank: vote on welds, climb the rankings, upload your best beads.",
+  title: "Create account · WeldRank",
+  description: "Join WeldRank: vote on welds, climb the rankings, upload your best beads.",
 };
 
 export default function SignupPage(props: { searchParams: SearchParams }) {

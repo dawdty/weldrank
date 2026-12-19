@@ -30,7 +30,7 @@ export function UserMenuDropdown({
   username: string;
   hasProfile: boolean;
   avatarPath?: string | null;
-  /** Weldrank score (sum of the user's weld scores); null when there is no profile row. */
+  /** WeldRank score (sum of the user's weld scores); null when there is no profile row. */
   score?: number | null;
   /** Server-checked is_admin(); only admins get the "Admin" item. */
   isAdmin?: boolean;

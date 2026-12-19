@@ -23,7 +23,7 @@ export function PostAuthor({
 }: {
   username: string;
   avatarPath: string | null;
-  /** Author's Weldrank score, shown after the handle. */
+  /** Author's WeldRank score, shown after the handle. */
   score?: number | null;
   createdAt: string;
   badge?: React.ReactNode;

@@ -12,7 +12,7 @@ import { safeNext } from "@/components/auth/validation";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export const metadata: Metadata = {
-  title: "Sign in · Weldrank",
+  title: "Sign in · WeldRank",
   description: "Sign in to vote on welds, comment, and upload your own.",
 };
 
