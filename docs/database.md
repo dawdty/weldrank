@@ -105,6 +105,6 @@ Migration `20261223000000_weekly_rankings.sql`. Each week ends **Saturday 23:59 
 
 The Vercel cron `/api/cron/purge-storage` (Sundays 06:00 UTC, needs `CRON_SECRET`) deletes the queued images from the `welds` bucket.
 
-Scores: every `*_score` next to a handle in the views (`public_profiles.user_score`, `weld_feed.author_score`, …) is the **cumulative** score. The live weekly score is `public_profiles.weekly_score`, `user_leaderboard.user_score` and `user_score(uuid)`.
+Scores: the score next to a handle in the feed views (`weld_feed.author_score`, `comment_feed.author_score`, forum `author_score` / `last_poster_score`) is the **weekly** score (migration `20261224000000`). `public_profiles.user_score` is the cumulative score and `public_profiles.weekly_score` the weekly one; `user_leaderboard.user_score` is weekly and `.cumulative_score` cumulative.
 
 The upload gate (`get_vote_progress`) uses `profiles.vote_count`, which survives resets, plus unclaimed anonymous votes. Accounts that existed before this migration have `profiles.upload_unlocked = true` and skip the gate; newer accounts cast 10 votes once.

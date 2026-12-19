@@ -7,7 +7,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { USER_SCORE_LABEL, UserScore, WEEKLY_SCORE_LABEL, WeeklyScore } from "@/components/weld/user-score";
+import { CUMULATIVE_SCORE_LABEL, CumulativeScore, USER_SCORE_LABEL, UserScore } from "@/components/weld/user-score";
 import { createClient } from "@/lib/supabase/client";
 import { accountAgeDays } from "@/lib/welds";
 import type { Profile } from "@/lib/types";
@@ -125,15 +125,15 @@ export function UsernameLink({
                 {formatAge(accountAgeDays(state.profile.created_at))}
               </p>
               <p className="flex items-center gap-2" title={USER_SCORE_LABEL}>
-                <Trophy className="size-3.5 shrink-0" aria-hidden />
+                <CalendarClock className="size-3.5 shrink-0" aria-hidden />
                 <span className="flex items-center gap-1.5">
-                  Cumulative score <UserScore score={state.profile.user_score} separator={false} />
+                  This week <UserScore score={state.profile.weekly_score} separator={false} />
                 </span>
               </p>
-              <p className="flex items-center gap-2" title={WEEKLY_SCORE_LABEL}>
-                <CalendarClock className="size-3.5 shrink-0" aria-hidden />
+              <p className="flex items-center gap-2" title={CUMULATIVE_SCORE_LABEL}>
+                <Trophy className="size-3.5 shrink-0" aria-hidden />
                 <span>
-                  This week <WeeklyScore score={state.profile.weekly_score} className="font-medium" />
+                  Cumulative <CumulativeScore score={state.profile.user_score} className="font-medium" />
                 </span>
               </p>
               <p className="flex items-center gap-2">

@@ -40,9 +40,9 @@ export type WeldWithMeta = {
   source_url: string | null;
   source_license: string | null;
   author_avatar_path: string | null;
-  /** Author's cumulative score (sum of their finished weeks). */
+  /** Author's weekly score (sum of their current weld scores). */
   author_score: number;
-  /** Top comment author's cumulative score; null when there is no top comment. */
+  /** Top comment author's weekly score; null when there is no top comment. */
   top_comment_author_score: number | null;
 };
 
@@ -57,7 +57,7 @@ export type CommentWithMeta = {
   created_at: string;
   weld_title: string;
   author_avatar_path: string | null;
-  author_score: number; // author's cumulative score
+  author_score: number; // author's weekly score
 };
 
 export type CommentVoteValue = -1 | 0 | 1;
@@ -122,8 +122,8 @@ export type ForumThread = {
   reply_count: number;
   recent_post_count: number; // posts (incl. opening post) in the last 48 h
   last_poster_username: string | null;
-  author_score: number; // thread author's cumulative score
-  last_poster_score: number; // Weldrank score of last_poster_username (thread author if no replies)
+  author_score: number; // thread author's weekly score
+  last_poster_score: number; // weekly score of last_poster_username (thread author if no replies)
 };
 
 /** Row of the public `forum_post_feed` view (replies only; opening post lives on the thread). */
@@ -135,5 +135,5 @@ export type ForumPost = {
   author_avatar_path: string | null;
   body: string;
   created_at: string;
-  author_score: number; // author's cumulative score
+  author_score: number; // author's weekly score
 };

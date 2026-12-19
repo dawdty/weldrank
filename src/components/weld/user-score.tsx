@@ -1,14 +1,14 @@
 import { formatScore } from "@/lib/welds";
 import { cn } from "@/lib/utils";
 
-export const USER_SCORE_LABEL = "Cumulative score: every finished week's score added up";
-export const WEEKLY_SCORE_LABEL = "This week's score: sum of this week's weld scores";
+export const USER_SCORE_LABEL = "This week's score: sum of this week's weld scores";
+export const CUMULATIVE_SCORE_LABEL = "Cumulative score: every finished week's score added up";
 
-/** The cumulative-score orange. Always orange (sign carries the direction). */
-export const CUMULATIVE_ORANGE = "oklch(0.76 0.17 55)";
+/** The weekly-score orange. Always orange (sign carries the direction). */
+export const WEEKLY_ORANGE = "oklch(0.76 0.17 55)";
 
 /**
- * Compact cumulative score shown right after a handle: "· +248" in an orange pill.
+ * This week's score shown right after a handle: "· +248" in an orange pill.
  * Works on server and client.
  */
 export function UserScore({
@@ -35,13 +35,13 @@ export function UserScore({
           ·
         </span>
       )}
-      <span className="sr-only">, cumulative score </span>
+      <span className="sr-only">, this week&apos;s score </span>
       <span
         className="rounded-full px-1.5 py-0.5 font-semibold"
         style={{
-          color: CUMULATIVE_ORANGE,
-          background: `color-mix(in oklch, ${CUMULATIVE_ORANGE} 16%, transparent)`,
-          boxShadow: `inset 0 0 0 1px color-mix(in oklch, ${CUMULATIVE_ORANGE} 40%, transparent)`,
+          color: WEEKLY_ORANGE,
+          background: `color-mix(in oklch, ${WEEKLY_ORANGE} 16%, transparent)`,
+          boxShadow: `inset 0 0 0 1px color-mix(in oklch, ${WEEKLY_ORANGE} 40%, transparent)`,
         }}
       >
         {formatScore(r)}
@@ -50,19 +50,15 @@ export function UserScore({
   );
 }
 
-/** This week's score, plain: primary / destructive / muted by sign. */
-export function WeeklyScore({ score, className }: { score: number; className?: string }) {
+/** Cumulative score, uncoloured (negative stays destructive so the sign is obvious). */
+export function CumulativeScore({ score, className }: { score: number; className?: string }) {
   const r = Math.round(score);
   return (
     <span
-      title={WEEKLY_SCORE_LABEL}
-      className={cn(
-        "font-mono tabular-nums",
-        r > 0 ? "text-foreground" : r < 0 ? "text-destructive" : "text-muted-foreground",
-        className,
-      )}
+      title={CUMULATIVE_SCORE_LABEL}
+      className={cn("font-mono tabular-nums", r < 0 ? "text-destructive" : "text-foreground", className)}
     >
-      <span className="sr-only">This week&apos;s score </span>
+      <span className="sr-only">Cumulative score </span>
       {formatScore(r)}
     </span>
   );

@@ -66,12 +66,12 @@ export async function getAdminDashboard(supabase: SupabaseClient) {
   if (ids.size > 0) {
     const { data: profiles } = await supabase
       .from("public_profiles")
-      .select("id, username, user_score")
+      .select("id, username, weekly_score")
       .in("id", [...ids])
-      .returns<{ id: string; username: string; user_score: number }[]>();
+      .returns<{ id: string; username: string; weekly_score: number }[]>();
     for (const p of profiles ?? []) {
       usernames.set(p.id, p.username);
-      scores.set(p.id, p.user_score);
+      scores.set(p.id, p.weekly_score);
     }
   }
 

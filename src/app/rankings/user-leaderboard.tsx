@@ -1,7 +1,7 @@
 import { Users } from "lucide-react";
 import { rankTint } from "@/components/rankings/rank-tint";
 import { UserAvatar } from "@/components/profile/user-avatar";
-import { UserScore, WeeklyScore } from "@/components/weld/user-score";
+import { CumulativeScore, UserScore } from "@/components/weld/user-score";
 import { UsernameLink } from "@/components/weld/username-link";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -69,10 +69,11 @@ export async function UserLeaderboard({ sort }: { sort: SortOrder }) {
                   <UsernameLink username={u.username} className="block truncate text-sm font-medium" />
                   <p className="flex items-center gap-1 text-xs text-muted-foreground">
                     {u.weld_count} {u.weld_count === 1 ? "weld" : "welds"}
-                    <UserScore score={u.cumulative_score} />
+                    <span aria-hidden className="text-muted-foreground/60">·</span>
+                    <CumulativeScore score={u.cumulative_score} className="text-muted-foreground" />
                   </p>
                 </div>
-                <WeeklyScore score={u.user_score} className="font-heading text-base font-bold" />
+                <UserScore score={u.user_score} separator={false} className="text-sm" />
               </li>
             );
           })}
