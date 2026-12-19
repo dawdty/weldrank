@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { USERNAME_RE } from "@/components/auth/validation";
 import type { CommentWithMeta, Profile, WeldWithMeta } from "@/lib/types";
+import type { WeeklyBadge } from "@/components/profile/badges";
 
 export const WELDS_LIMIT = 60;
 export const COMMENTS_LIMIT = 50;
@@ -54,4 +55,22 @@ export async function getUserComments(userId: string) {
   if (error) throw new Error(`Failed to load comments: ${error.message}`);
   const comments = data ?? [];
   return { comments, total: count ?? comments.length };
+}
+
+/** Weekly badges, newest week first; top-welder before best-weld, then by place. [] on error. */
+export async function getUserBadges(userId: string): Promise<WeeklyBadge[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("badges")
+    .select("id, kind, place, week_number, week_ending, score, weld_title")
+    .eq("user_id", userId)
+    .order("week_ending", { ascending: false })
+    .order("kind", { ascending: false })
+    .order("place", { ascending: true })
+    .returns<WeeklyBadge[]>();
+  if (error) {
+    console.error("badges failed:", error.message);
+    return [];
+  }
+  return data ?? [];
 }

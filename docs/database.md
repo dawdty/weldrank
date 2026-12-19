@@ -112,3 +112,7 @@ The upload gate (`get_vote_progress`) uses `profiles.vote_count`, which survives
 ## Duplicate images
 
 Migration `20261226000000_weld_image_hashes.sql`. `POST /api/welds` computes a 256-bit perceptual hash (`src/lib/image-hash.ts`, dHash on the re-encoded image) and calls `claim_weld_image_hash(p_user, p_hash, p_max_distance = 20)` before classifying. The RPC returns null (→ 409) when any stored hash is within 20 bits. Different welds sit ≥ 98 bits apart; re-saved, resized or recompressed copies of one photo sit within ~10. Hashes in `weld_image_hashes` outlive their weld (weekly reset, admin deletes), so a photo can't be reposted later. Only the owner deleting their own weld frees its hash.
+
+## Badges
+
+Migration `20261227000000_badges.sql`. At each weekly reset, before clearing the board, `run_weekly_reset()` awards `badges` rows: `top_welder` for the 3 highest weekly scores (shining badges on the profile) and `best_weld` for the 3 highest-scoring welds ("Best Weld (Week N)", matte; the weld's title and score are kept since the weld is deleted). Places use `rank()`, so ties share a place. Banned users get none. `week_number` counts finished weeks (the week ending 2026-12-19 is Week 1). Public read; profiles show them via `getUserBadges` (`src/app/u/[username]/data.ts`) and `src/components/profile/badges.tsx`.

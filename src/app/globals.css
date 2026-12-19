@@ -196,3 +196,27 @@
     @apply font-sans;
   }
 }
+/* Shining weekly badges (src/components/profile/badges.tsx): a light streak sweeps across. */
+.badge-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.badge-shine::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 45%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  animation: badge-sweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+@keyframes badge-sweep {
+  0%, 35% { transform: skewX(-20deg) translateX(0); }
+  75%, 100% { transform: skewX(-20deg) translateX(420%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-shine::after { animation: none; opacity: 0; }
+}

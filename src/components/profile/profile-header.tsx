@@ -10,6 +10,7 @@ import { BanControls } from "@/components/admin/ban-controls";
 import { BANNED_MESSAGE } from "@/lib/banned";
 import { CumulativeScore, UserScore } from "@/components/weld/user-score";
 import { AvatarEditor } from "./avatar-editor";
+import { ProfileBadges, type WeeklyBadge } from "./badges";
 import { UserAvatar } from "./user-avatar";
 
 const joinedFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -22,6 +23,7 @@ export function ProfileHeader({
   isSelf,
   isAdmin = false,
   canModerate = false,
+  badges = [],
 }: {
   profile: Profile;
   weldCount: number;
@@ -31,6 +33,8 @@ export function ProfileHeader({
   isAdmin?: boolean;
   /** Viewer is an admin and may ban/unban this user. */
   canModerate?: boolean;
+  /** Weekly awards, newest first. */
+  badges?: WeeklyBadge[];
 }) {
   const location = formatLocation(profile);
   const days = accountAgeDays(profile.created_at);
@@ -75,6 +79,7 @@ export function ProfileHeader({
               {isAdmin && <AdminBadge />}
               {profile.is_banned && <BannedBadge />}
             </div>
+            <ProfileBadges badges={badges} className="py-1" />
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin aria-hidden className="size-4 text-primary" />
               <span className="sr-only">Location: </span>

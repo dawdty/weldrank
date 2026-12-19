@@ -11,7 +11,7 @@ import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { ProfileWeldGrid } from "@/components/profile/profile-weld-grid";
 import { ProfileCommentList } from "@/components/profile/profile-comment-list";
 import { EmptyState } from "@/components/profile/empty-state";
-import { COMMENTS_LIMIT, WELDS_LIMIT, getProfileByUsername, getUserComments, getUserWelds } from "./data";
+import { COMMENTS_LIMIT, WELDS_LIMIT, getProfileByUsername, getUserBadges, getUserComments, getUserWelds } from "./data";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -31,13 +31,14 @@ export default async function ProfilePage({ params }: Props) {
   const profile = await getProfileByUsername(username);
   if (!profile) notFound();
 
-  const [{ welds, total: weldTotal, bestScore }, { comments, total: commentTotal }, viewer, viewerAdmin, profileIsAdmin] =
+  const [{ welds, total: weldTotal, bestScore }, { comments, total: commentTotal }, viewer, viewerAdmin, profileIsAdmin, badges] =
     await Promise.all([
       getUserWelds(profile.id),
       getUserComments(profile.id),
       getUser(),
       getAdminViewer(),
       isAdminUser(profile.id),
+      getUserBadges(profile.id),
     ]);
   const isSelf = viewer?.id === profile.id;
   // Ban controls: admins viewing a non-admin (the DB refuses admin targets anyway).
@@ -52,6 +53,7 @@ export default async function ProfilePage({ params }: Props) {
         isSelf={isSelf}
         isAdmin={profileIsAdmin}
         canModerate={canModerate}
+        badges={badges}
       />
 
       <ProfileTabs

@@ -38,6 +38,38 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"badges": {
+                  Row: {
+                    "awarded_at": string,"id": number,"kind": string,"place": number,"score": number,"user_id": string,"week_ending": string,"week_number": number,"weld_id": string | null,"weld_title": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "awarded_at"?: string,"id"?: never,"kind": string,"place": number,"score": number,"user_id": string,"week_ending": string,"week_number": number,"weld_id"?: string | null,"weld_title"?: string | null
+                  }
+                  Update: {
+                    "awarded_at"?: string,"id"?: never,"kind"?: string,"place"?: number,"score"?: number,"user_id"?: string,"week_ending"?: string,"week_number"?: number,"weld_id"?: string | null,"weld_title"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "badges_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "badges_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "badges_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_leaderboard"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"banned_ip_hashes": {
                   Row: {
                     "created_at": string,"ip_hash": string,"user_id": string
