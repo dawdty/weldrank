@@ -9,7 +9,7 @@ import { ForumEmptyState } from "@/components/forum/empty-state";
 import { HotThreads } from "@/components/forum/hot-threads";
 import { ActiveUsersMap } from "@/components/presence/active-users-map";
 import { ThreadList } from "@/components/forum/thread-row";
-import { getCategories, getHotThreads, getLatestThreads } from "./data";
+import { getCategories, getHotThreads, getLatestThreadByCategory, getLatestThreads } from "./data";
 import { DiscussIndexSkeleton } from "./skeletons";
 
 export const metadata: Metadata = {
@@ -30,6 +30,7 @@ export default function DiscussPage() {
 
 async function DiscussIndex() {
   const [hot, categories, latest] = await Promise.all([getHotThreads(), getCategories(), getLatestThreads()]);
+  const previews = await getLatestThreadByCategory(categories.filter((c) => c.thread_count > 0).map((c) => c.slug));
 
   return (
     <>
@@ -42,7 +43,7 @@ async function DiscussIndex() {
           <MessagesSquare className="size-4 text-primary" aria-hidden />
           Categories
         </h2>
-        <CategoryList categories={categories} />
+        <CategoryList categories={categories} previews={previews} />
       </section>
 
       <section aria-labelledby="latest-heading" className="grid gap-3">

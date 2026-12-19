@@ -56,6 +56,29 @@ export async function getLatestThreads(): Promise<ForumThread[]> {
   return (data ?? []) as ForumThread[];
 }
 
+/**
+ * Most recently active thread per category (for the category card previews). One small query
+ * per category, in parallel; a failed lookup just leaves that card without a preview.
+ */
+export async function getLatestThreadByCategory(slugs: string[]): Promise<Record<string, ForumThread>> {
+  const supabase = await createClient();
+  const rows = await Promise.all(
+    slugs.map(async (slug) => {
+      const { data, error } = await supabase
+        .from("forum_thread_feed")
+        .select("*")
+        .eq("category_slug", slug)
+        .order("last_post_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle<ForumThread>();
+      if (error) console.error("latest thread for category failed:", slug, error.message);
+      return data;
+    }),
+  );
+  return Object.fromEntries(rows.filter((t): t is ForumThread => t != null).map((t) => [t.category_slug, t]));
+}
+
 export async function getCategoryThreads(slug: string, page: number) {
   const supabase = await createClient();
   const from = (page - 1) * THREADS_PER_PAGE;
